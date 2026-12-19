@@ -1,0 +1,1684 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage[a4paper, margin=2.2cm]{geometry}
+\usepackage{fontspec}
+\usepackage[english, bidi=basic, provide=*]{babel}
+\babelprovide[import, onchar=ids fonts]{english}
+\babelfont{rm}{Times New Roman}
+\babelfont{sf}{Times New Roman}
+\babelfont{tt}{Times New Roman}
+\usepackage{unicode-math}
+\usepackage{amsmath, amsthm}
+\setmathfont{XITS Math}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{ragged2e}
+\usepackage{seqsplit}
+\usepackage{microtype}
+
+% Consistent paragraph columns.
+\newcolumntype{L}[1]{%
+  >{\RaggedRight\arraybackslash\hspace{0pt}}p{#1}%
+}
+
+% Compact, breakable Lean identifiers.
+\newcommand{\LeanCode}[1]{%
+  \texttt{\footnotesize\seqsplit{#1}}%
+}
+
+% Audit-table typography.
+\newcommand{\AuditHead}[1]{%
+  \textbf{\small #1}%
+}
+
+\newcommand{\AuditID}[1]{%
+  \textsc{\footnotesize #1}%
+}
+
+\newcommand{\AuditStatus}[1]{%
+  \textbf{#1}%
+}
+
+% Better paragraph and table spacing.
+\setlength{\emergencystretch}{2em}
+\setlength{\LTcapwidth}{\textwidth}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, fit, backgrounds, calc, shapes.geometric}
+\usepackage[hidelinks]{hyperref}
+
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[section]
+\newtheorem{assumption}{Assumption}[section]
+\theoremstyle{plain}
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{theorem}{Theorem}[section]
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}[section]
+
+\title{\textbf{RCID: A Registry-Independent Cognitive Architecture for Emergent Synergistic Cooperation Among Autonomous Computational Entities}}
+\author{Pranab Kumar Das \and Abhinav Das \\ \small Independent Researchers}
+\date{18 December 2026 \\ \small Version 2.0 --- Lean-Alignment and Formalisation-Audit Revision}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Modern computational ecosystems increasingly require autonomous, heterogeneous entities---vehicles, roadside infrastructure, edge nodes, enterprise services, and cyber-physical controllers---to cooperate across organizational, semantic, resource, and administrative boundaries. Static integration and centrally maintained catalogues can assist discovery, but may constrain encounters requiring context-dependent capability composition and resource-backed commitments. This paper presents \textbf{RCID} (\emph{Reconfigurable Cognitive Interface Dynamics}), a registry-independent architecture for prediction-informed, feedback-coupled cooperation among autonomous \emph{Computer Cognitive Interfaces} (CCIs). Registry independence means that registries may provide optional discovery, metadata, trust-information, or coordination assistance, but are not mandatory authorities for participant acceptance, local policy, grants, reservations, or execution. RCID formalizes evolving participant-local \emph{Individual Negotiable Capability Spaces} ($\mathrm{INCS}$), directional structural--semantic--operational $I/O$ complementarity, multi-participant \emph{Negotiated Capability Spaces} ($\mathrm{NCS}$), and transient, objective-bound \emph{Synergistic Capability Molecules} ($\mathrm{SCMs}$). The paper develops a guarded architectural model with bounded prediction and prediction-guided correction, trace-level objective semantics, participant-local execution mandates, a parametric coordination-cost model, and conditional mathematical propositions concerning ledger conservation, local activation guards, capability composition, and bounded local dissolution. A companion Lean~4 development machine-checks selected abstract definitions, local invariants, and conditional propositions, while a deterministic Python/Streamlit simulator illustrates the architecture. A declaration-level audit distinguishes kernel-accepted proof terms from propositions whose current formal encodings remain partial, assumption-dependent, or semantically weaker than the manuscript statements. The formal model, executable demonstration, distributed protocol engineering, and empirical evaluation are explicitly distinguished; the latter two remain future work.
+\end{abstract}
+
+\noindent\textbf{Keywords:} Computer Cognitive Interfaces; distributed cognitive architecture; $I/O$ complementarity; Synergistic Capability Molecules; multi-agent cooperation; autonomic systems; ADAS/V2X cooperation; formal verification.
+
+\section*{Notation and Symbol Guide}
+Table~\ref{tab:notation} introduces the principal symbols and operators before their repeated use. Subscripts identify participants; superscripts generally identify logical time or versions. This guide covers core notation; local proof variables are explained where introduced.
+\begin{longtable}{p{0.24\textwidth}p{0.70\textwidth}}
+\caption{Principal mathematical notation and contextual meanings.}\label{tab:notation}\\
+\toprule \textbf{Symbol / operator} & \textbf{Meaning in RCID} \\ \midrule
+\endfirsthead \toprule \textbf{Symbol / operator} & \textbf{Meaning in RCID} \\ \midrule \endhead
+$\mathcal A$; $i,j,S$ & Participant universe; identifiers; coalition. \\
+$\mathrm{CCI}_i$ & Computer Cognitive Interface of participant $i$. \\
+$\mathcal O_i$; $\mathcal A_i$; $L_i$ & Operational interfaces; local authority policy; resource/spend ledger. \\
+$\mathrm{INCS}_i(\kappa_t)$ & Individual Negotiable Capability Space of participant $i$ in context $\kappa_t$; ``Individual'' identifies its participant-local scope, while temporal evolution is represented separately by $t$ and $V_i^t$. \\
+$K_i^t,I_i^t,O_i^t,D_i^t,C_i^t,V_i^t$ & Capability descriptors, input contracts, output offers, dependency requirements, constraints, and INCS version. \\
+$\mathrm{NCS}(S,t;g)$ & Negotiated Capability Space for coalition $S$, time $t$, objective $g$. \\
+$M_g(t)$; SCM & Objective-bound Synergistic Capability Molecule. \\
+$g=\langle P_{out},\mathcal I,\mathcal B\rangle$ & Objective output predicate, invariants, and operational bounds. \\
+$\kappa_t$; $e_t$; $p_t$; $\nu_t$ & Interaction context; environment state; policy facts; configuration epoch. \\
+$O_i^t$; $I_j^t$; $\phi_{ij}$ & Offered outputs; required inputs; directional transformation from $i$ to $j$. \\
+$\mathrm{Comp}_{ij}$ & Contextual directional I/O complementarity predicate. \\
+$\Upsilon_i$; $\eta_t$ & INCS update operator; proposed capability/adaptor/feedback addition. \\
+$\mathrm{Per}_i,\mathrm{Int}_i,\mathrm{Neg}_i,\mathrm{Act}_i$ & Perception, interpretation, negotiation, and locally authorised action. \\
+$\mathrm{Mon}_i,\mathrm{Cor}_i$ & Monitoring and composite correction operators. \\
+$\mathrm{Cor}_i=\langle\mathrm{Pred}_i,\mathrm{Rev}_i\rangle$; $\widehat\Pi_i(t,h_i)$; $h_i$ & Predictive and revision subcomponents; forecast object and finite horizon. \\
+$U_i,q_i,\mathsf{prov}_i$ & Uncertainty representation, confidence/calibration descriptor, and provenance. \\
+$\mathcal R_t$; $\mathcal G_t$ & Local resource reservations and scoped authorization grants. \\
+$\pi_{\mathrm{ctx}}$ & Projection retaining only configuration-relevant context fields. \\
+$d_t$; $\mathrm{dig}(\cdot)$ & Configuration digest and canonical digest function. \\
+$\mathrm{Sat}(S,g,\kappa_t)$ & Coalition has an admissible trace satisfying objective $g$. \\
+$\mathrm{Viable}(M_g,t)$ & SCM viability predicate. \\
+$\mathrm{cl}_D(\cdot)$; $\mathrm{Deps}(X)$ & Dependency closure; dependencies of configuration $X$. \\
+$\wedge,\vee,\neg,\forall,\exists$ & Logical and, or, not, for all, exists. \\
+$\subseteq,\subsetneq,\in,\cap$ & Subset, proper subset, membership, intersection. \\
+$\mapsto,\to,\xrightarrow{\cdot}$ & Mapping/update, transition/function, labelled transformation. \\
+$\iff,\models,\neq,\leq$ & Iff, satisfies/entails, not equal, less than/equal. \\
+$\langle\cdot\rangle$; $|S|$ & Ordered tuple; coalition cardinality. \\
+$\mathbb N$; $t$; $e$ & Natural numbers; logical time; configuration epoch. \\
+$\sigma_t$; $b_t$; $\rho$ & Lifecycle phase; local fuel; terminal reason. \\
+\bottomrule
+\end{longtable}
+
+\section{Introduction}
+
+A computational participant may possess substantial local capabilities yet lack the complete capability, information, or authority required for a composite objective. Several autonomous participants may collectively possess what is needed, even when no participant can achieve the objective alone and their capabilities were not pre-wired into a common pipeline. The central thesis of Reconfigurable Cognitive Interface Dynamics (RCID) is that, when computational entities operate across separate sovereignty, capability, and resource boundaries under evolving context, cooperation should be formed through ephemeral, objective-bound capability molecules rather than depend exclusively on monolithic integration or centrally brokered workflows. Each participant retains its local authority, policy, capability space, and resource ledger. The resulting cooperative molecule remains executable only while directional capability complementarity, participant-local acceptance, scoped resource commitments, and objective relevance remain valid. When these conditions cease to hold, the molecule must be reconfigured under a new configuration epoch or explicitly dissolved.
+
+This thesis makes cooperation a continuing architectural condition rather than a one-time integration decision. RCID therefore addresses not merely how heterogeneous capabilities are discovered and composed, but how a temporary cooperative configuration is admitted, bound to a verifiable configuration identity, maintained under changing conditions, repaired locally where possible, and terminated when its objective or admissibility conditions no longer hold.
+
+\subsection{Sensorimotor and Executive Regulation as an Architectural Foundation}
+
+In human sensorimotor and neuro-behavioral regulation, purposeful behavior in dynamic environments---such as driving a vehicle through dense urban traffic---does not arise from isolated reflexes or an exhaustive pre-compiled lookup table of every possible traffic configuration. Sensory organs (eyes, ears, proprioceptors) continuously acquire environmental signals; executive regulatory processes interpret those signals against goals, rules, and constraints; motor effectors (hands, feet, steering, braking, throttle) act upon the environment; and continuous afferent and reafferent feedback monitors the consequences of action to revise subsequent perception and control. Crucially, perception and performance are mutually coupled through continuous monitoring: action alters the perceived environment, and observed discrepancies immediately reshape subsequent decisions.
+
+RCID elevates this sensorimotor and executive-regulation principle into an explicit systems engineering architecture for distributed computation. Rather than treating interfaces as passive syntactic sockets, RCID equips each autonomous computing participant with a \textbf{Computer Cognitive Interface (CCI)}. A CCI is not an API or network endpoint; it is a participant-local information-and-control layer that uses operational interfaces (sensors, actuators, RPC/REST endpoints, event streams, schemas) to execute a continuous, feedback-coupled cognitive cycle: \emph{Perceive} $\to$ \emph{Interpret} $\to$ \emph{Negotiate} $\to$ \emph{locally authorise and execute} $\to$ \emph{Monitor} $\to$ \emph{Correct/revise}. Prediction is a subcomponent of correction: it forecasts objective-relevant conditions and possible guard violations, and its output can feed forward into negotiation and locally authorised action. These are logical responsibilities, not necessarily strictly serial modules.
+
+\subsection{Registry Independence and Multi-Participant Cooperation}
+
+RCID is designed to operate without making a central registry a mandatory source of truth or a compulsory coordinator. This is not registry exclusion. A registry may serve as an optional meta-resource for capability discovery, descriptor retrieval, metadata caching, trust or identity attestations, candidate matching, and coordination hints. Its information is evidence to be evaluated, not authority to commit a participant or override its local policy. Each CCI independently decides whether to accept a configuration, reserve resources, issue or honour a scoped grant, and execute a locally authorised action. A participant may voluntarily delegate a narrowly scoped function to an external service, but the delegation itself remains subject to local policy, scope, expiry, and revocation.
+
+By aligning directional input--output complementarity ($\phi_{ij}(O_i) \models I_j$), participants may assemble into a transient, objective-bound coalition termed a \textbf{Synergistic Capability Molecule (SCM)}. The molecular analogy supplies a structural interpretation of the architecture: CCIs are the autonomous constituents, directional capability complementarity establishes admissible interfaces between them, and scoped grants and resource reservations constrain the commitments associated with those interfaces. The SCM is the resulting objective-bound assembly, identified by a configuration digest and governed by the participants' local policies and ledgers.
+
+The analogy also clarifies the lifecycle. A change in membership or selected capability arrangement is an epoch-changing reconfiguration, analogous only in an explanatory sense to a change in molecular arrangement; it creates a new configuration identity and requires fresh acceptance by the participants bound to that configuration. Completion of the objective or loss of admissibility causes dissociation through explicit dissolution and participant-local cleanup. The analogy does not imply that software permissions are physical chemical bonds, nor that an SCM is a merged administrative or computational entity. Every participant retains its identity, sovereignty, local authority, ledger, and unilateral rights over its own commitments.
+
+\subsection{Contributions and Scope Boundaries}
+
+This paper makes five principal contributions:
+\begin{enumerate}[leftmargin=1.5em, itemsep=0.25em]
+    \item \textbf{CCI Architectural Abstraction:} A formal model of participant-local cognitive coordination decoupling operational interfaces from perception, interpretation, negotiation, local authorization, execution, and continuous relevance monitoring.
+    \item \textbf{Evolving INCS and Directional $I/O$ Complementarity:} A formalization of encounter-time capability acquisition ($\Upsilon_i$) and tripartite directional complementarity ($S_{ij} \wedge M_{ij} \wedge Q_{ij}$) across heterogeneous producers and consumers.
+    \item \textbf{Multi-Participant $\mathrm{NCS}(S,t;g)$ and Synergistic Capability Molecules:} A mathematical model of objective-bound coalitions with $N\geq 2$ participants, formalizing non-trivial synergy, irreducible coalitions, essential versus replaceable members, and explicit dissolution. Larger coalitions are used where needed to illustrate multi-stage composition, branching, and redundancy.
+    \item \textbf{Guarded Transition Semantics and Exploratory Formalisation:} An abstract guarded model for activation, stale-digest rejection, reservation capacity, participant-local budget accounting, and lifecycle obligations, accompanied by a Lean~4 experiment that machine-checks selected lemmas over deliberately simplified abstractions. The Lean development is not a proof of the complete RCID architecture, and the paper distinguishes kernel-checked results from stronger architectural propositions that remain only partially formalised or unverified.
+    \item \textbf{Locality, Cross-Domain Positioning, and Evaluation Framework:} An architectural account of projection-scoped context invalidation, dependency-local reassessment, and localized subgraph repair, together with cross-domain scenarios and a falsifiable evaluation framework for comparing RCID with static integration, centrally brokered composition, and decentralized adaptive approaches. Computational overhead and broader operational cost are distinguished rather than treated as interchangeable measures.
+\end{enumerate}
+
+\subsection{Research Status: A Nascent Architecture and Formalisation Experiment}
+
+RCID is presented as a proposed, nascent architecture and a research
+experiment, not as an established systems architecture or a demonstrated
+deployed protocol. The present work does not claim to be the first to describe
+software architectures formally. Perry and Wolf's foundational account
+characterised software architecture through elements, form, and rationale
+\cite{perrywolf1992}; Shaw and Garlan surveyed architectural styles and
+architectural description techniques \cite{shawgarlan1996}; and Allen and
+Garlan gave a formal account of architectural connectors, interaction
+protocols, and compatibility analysis in Wright
+\cite{allengarlan1997}. Related work on architecture-based self-adaptation,
+autonomic computing, and decentralized control is discussed above
+\cite{oreizy1999architecture,kephart2003vision,garlan2004rainbow,weyns2013patterns}.
+
+RCID's research question is narrower and remains open to evaluation: whether
+participant-local capability negotiation, directional contextual
+complementarity, objective-bound temporary coalitions, digest-scoped
+commitments, and relevance-driven reconfiguration can be integrated into a
+coherent architecture across independently governed computational entities.
+The Lean~4 module is an exploratory formalisation of selected mathematical
+abstractions. It is evidence that particular encoded propositions are
+kernel-checked; it is not evidence that the entire architecture, a negotiation
+algorithm, a distributed protocol, or a deployed system has been verified.
+The appendix identifies the exact formal correspondence and records
+limitations rather than treating similarly named declarations as proof of
+the full prose claim.
+
+\subsection{Illustrative Cross-Domain Cooperative Settings}
+
+The architectural thesis is not specific to autonomous vehicles. Three illustrative settings clarify its intended scope:
+
+\begin{enumerate}[leftmargin=1.5em, itemsep=0.35em]
+    \item \textbf{Cross-organizational microgrid and incident response:}
+    An environmental or telemetry CCI supplies observations; an independently governed compute CCI performs enrichment, anomaly assessment, or forecasting; and a dispatch, storage, or actuation CCI offers a bounded response capability. These participants may form a temporary SCM subject to local operating policies, resource ceilings, freshness windows, and scoped execution grants. Completion of the incident or operational objective triggers explicit dissolution and participant-local release or settlement of outstanding commitments.
+
+    \item \textbf{Broker-independent scientific and industrial data/compute assembly:}
+    Autonomous computational peers discover compatible data and processing capabilities through local or peer-assisted exchange. They negotiate admissible schema transformations, execution dependencies, resource budgets, and service windows without requiring a central broker to authorise the resulting configuration. A peer's withdrawal may lead to epoch-changing substitution if a valid replacement exists; otherwise, the assembly is dissolved. Completion of the computation terminates the temporary commitments.
+
+    \item \textbf{ADAS/V2X cross-boundary cooperation:}
+    Vehicles, roadside infrastructure, fleet services, and relevant grid or transport entities may exchange or combine bounded capabilities across administrative domains. RCID is positioned at the cooperative coordination boundary; it does not replace certified local perception, planning, actuation, or safety-control loops.
+\end{enumerate}
+
+These settings are architectural illustrations, not claims of deployment or demonstrated performance. Their purpose is to show that the same participant-local principles can govern temporary cooperation across different computational and organisational domains.
+
+\section{Conceptual Framing, ADAS/AV Trade-Offs, and Related Work}
+
+\subsection{Three Structural Bounds of Static Integration}
+
+Pre-wired distributed architectures operate under three structural constraints that limit open-world cooperation:
+\begin{itemize}[leftmargin=1.5em, itemsep=0.25em]
+    \item \textbf{Catalogue rigidity:} In some catalogue-centred deployments, discovery is constrained by capabilities registered at design or deployment time; this can impede encounter-time acquisition, composition, or advertisement of new transformations. RCID does not assume that all registry-based systems have this limitation.
+    \item \textbf{Static authority and resource coupling:} Permissions and capacity allocations are bound to fixed endpoints or long-lived bilateral contracts rather than scoped dynamically to a mutually accepted multi-party configuration.
+    \item \textbf{Pre-fixed semantic assumptions:} Schema or label equivalence is treated as sufficient proof of compatibility, ignoring context-dependent meaning, freshness, provenance, and operational quality constraints.
+\end{itemize}
+
+Furthermore, runtime maintenance spans three distinct concerns: \emph{implementation maintenance} (repairing faults in underlying software/hardware mechanisms), \emph{environmental adaptation} (adjusting parameters to external load or noise), and \emph{commitment relevance} (verifying that an active multi-party arrangement continues to satisfy its joint objective, dependency closure, and resource/authority guards as conditions change). RCID's closed cognitive loop directly targets commitment relevance across autonomous administrative boundaries.
+
+\subsection{Contemporary ADAS/AV Architectures, Compute Scaling, and the Cross-Boundary Gap}
+
+Modern Advanced Driver-Assistance Systems (ADAS) and Automated Driving Systems (ADS) combine camera, radar, LiDAR, ultrasonic, GNSS/IMU and vehicle-state inputs with sensor fusion, object and occupancy estimation, trajectory prediction, motion planning, driver monitoring, and actuation. Their performance cannot be inferred from peak accelerator throughput alone: safety depends on sensing coverage, calibration, timing, uncertainty estimation, fault handling, software assurance, driver engagement, and the operational design domain \cite{bengler2014three,pendleton2017perception,yurtsever2020survey}. We therefore omit headline TOPS comparisons, which are platform-specific peak figures and do not establish usable end-to-end safety performance.
+
+Recent literature reinforces the importance of prediction and uncertainty-aware integration. Li, Zhang, and Zhao (2026) survey machine-learning methods spanning surrounding-agent trajectory prediction and planning, explicitly connecting forecasting to downstream decisions \cite{li2026predictionplanning}. Iqbal, Massoud, and Noureldin (2026) review sensor physics, uncertainty propagation, multi-sensor fusion integrity, out-of-distribution conditions, and risk-aware planning \cite{iqbal2026sensorcentric}. Bader et al. (2026) examine sensor-agnostic ADAS perception and interface problems created by variation in sensor instances, suites, and states \cite{bader2026universalperception}. Yan et al. (2026) review trajectory-prediction methods and challenges including heterogeneous-agent interaction, multimodal fusion, and trajectory diversity \cite{yan2026trajectory}. Liu et al. (2026), in a survey published online in November, frame traffic-accident prediction as short-horizon, uncertainty-sensitive, and decision-oriented, and emphasize that benchmark performance alone does not establish intervention benefit \cite{liu2026accident}. These works are relevant to RCID's bounded-prediction concept, but address vehicle prediction and safety forecasting rather than RCID's proposed cross-organisational negotiation and commitment model. The distinction is important: RCID does not claim a new vehicle trajectory-prediction algorithm.
+
+The automotive safety and regulatory landscape must be respected, not replaced. ISO 21448:2022 addresses Safety of the Intended Functionality (SOTIF), including hazards arising from functional insufficiencies in complex sensing and processing \cite{iso21448_2022}. SAE J3016's September 2026 revision distinguishes Level 2 partial driving automation, which requires continuous driver supervision, from higher automation levels \cite{saej3016_2026}. Euro NCAP's Assisted Driving: Highway \& Interurban Assist Systems Protocol, Version 1.0 (March 2025; implementation January 2026), assesses assisted-driving systems and driver engagement \cite{euroncap2026assisted}. NHTSA's third amendment to Standing General Order 2021-01 specifies reporting requirements for certain crashes involving ADS and Level 2 ADAS. NHTSA cautions that summary incident counts are not exposure-normalized and may include duplicate reports where available information is insufficient to match records to the same crash; these limitations must be considered when interpreting the data \cite{nhtsa2025sgo,nhtsa_sgo_data}. RCID must therefore remain outside certified local safety control; cooperative prediction or actuation influence requires a separately validated safety case.
+
+High-end onboard compute and sensor redundancy entail silicon, thermal, power, wiring, and integration costs, yet raw compute cannot eliminate physical occlusion, non-line-of-sight hazards, or cross-organisational authority boundaries. Cooperative perception and V2X research addresses parts of this gap through early, intermediate, and late sensor fusion across connected vehicles and roadside units \cite{chen2019cooper,cui2022cooperative,huang2025v2x}. The published ETSI TS 103 324 V2.1.1 (June 2023) specifies the Collective Perception Service and Collective Perception Message exchange. ETSI work-programme records show a further Release 2 update at stable-draft status in December 2026; that draft is not treated here as a published standard \cite{etsi2023cps,etsi2026cpsdraft}. RCID is not a replacement for these messaging standards or certified local vehicle control; its proposed role is higher-level cross-organisational negotiation of objective-specific capability compositions, transformations, local resource commitments, and transient coalition reconfiguration.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  >=Stealth,
+  box/.style={draw, rounded corners=4pt, minimum width=3.1cm, minimum height=1.0cm, align=center, font=\scriptsize},
+  band/.style={draw, dashed, rounded corners=6pt, inner sep=8pt, gray!65!black}
+]
+  \node[box] (loc) {\textbf{Vehicle-local safety functions}\\{\scriptsize sensing, estimation, control}\\{\scriptsize safety-engineered onboard domain}};
+  \node[box, right=1.8cm of loc] (cci) {\textbf{Vehicle CCI}\\{\scriptsize $\mathcal{A}_v, L_v, \mathrm{INCS}_v$}\\{\scriptsize local cognitive coordinator}};
+  \node[box, above right=0.65cm and 2.0cm of cci] (rsu) {\textbf{Roadside / Traffic CCI}\\{\scriptsize RSU occlusion \& signal context}\\{\scriptsize ($\mathcal{A}_{\mathrm{rsu}}, L_{\mathrm{rsu}}$)}};
+  \node[box, below right=0.65cm and 2.0cm of cci] (svc) {\textbf{Fleet / Grid / Logistics CCI}\\{\scriptsize Dynamic routing, charging, SLA}\\{\scriptsize ($\mathcal{A}_{\mathrm{svc}}, L_{\mathrm{svc}}$)}};
+
+  \node[band, fit=(loc) (cci), label={[font=\scriptsize]below:Single Vehicle Administrative \& Safety Boundary}] {};
+
+  \draw[<->, thick] (loc) -- node[above, font=\tiny] {bounded safety} node[below, font=\tiny] {interface} (cci);
+  \draw[<->, thick] (cci) -- node[above left, font=\tiny] {$\mathrm{Comp}_{v,\mathrm{rsu}}$} (rsu);
+  \draw[<->, thick] (cci) -- node[below left, font=\tiny] {$\mathrm{Comp}_{v,\mathrm{svc}}$} (svc);
+\end{tikzpicture}
+\caption{Architectural separation between vehicle-local safety-engineered functions and cross-boundary cooperative SCM formation across independently governed CCIs; RCID is not a replacement for local safety control.}
+\label{fig:adas-rcid-boundary}
+\end{figure}
+
+Figure~\ref{fig:adas-rcid-boundary} establishes RCID's exact architectural boundary in cyber-physical deployments: safety-critical closed-loop vehicle stabilization, emergency braking, and hard-real-time local actuation remain within the vehicle's safety-engineered onboard control architecture. RCID operates at the \emph{cross-boundary cooperative coordination layer}, enabling a vehicle's CCI to form an objective-bound SCM with roadside, fleet, or grid CCIs subject to explicit freshness, trust, latency, and budget constraints.
+
+\subsection{Positioning Across Seven Foundational Research Streams}
+
+RCID synthesizes and extends mechanisms from seven established research traditions:
+\begin{enumerate}[leftmargin=1.5em, itemsep=0.25em]
+    \item \textbf{Automated Negotiation, Contract Nets, and Coalition Formation:} Smith's Contract Net Protocol (CNP) \cite{smith1980contract} introduced distributed task announcement, bidding, and award. Sandholm \cite{sandholm1993implementation} extended CNP with marginal-cost bidding, task clustering, and asynchronous multi-company dispatch (TRACONET), while Sandholm et al.\ \cite{sandholm1999coalition} established coalition-structure generation with worst-case guarantees, complemented by broader agent-based engineering and strategic negotiation foundations \cite{jennings2000agent, kraus2001strategic,rahwan2015coalition}. RCID investigates how participant-local Individual Negotiable
+Capability Spaces ($\mathrm{INCS}_i$) may evolve during an encounter,
+how selected elements may converge through mutual acceptance into
+a multi-participant Negotiated Capability Space (NCS), and how
+the resulting configuration's relevance and admissibility may be
+monitored after binding.
+    \item \textbf{Social Commitments and Electronic Institutions:} Singh \cite{singh1999ontology} and Yolum and Singh \cite{yolum2002flexible} formalized social commitments as first-class interaction state enabling flexible protocol execution, while Esteva et al.\ \cite{esteva2001electronic} specified normative Electronic Institutions. RCID proposes binding configuration digests to participant-local resource reservations and scoped, revocable grants; the distributed reservation protocol and its concurrency semantics remain to be specified.
+    \item \textbf{Semantic Web Services and Automated Workflow Composition:} Dustdar and Schreiner \cite{dustdar2005survey}, McIlraith et al.\ \cite{mcilraith2001semantic}, OWL-S \cite{martin2005bringing}, Rao and Su \cite{rao2005survey}, and Georgakopoulos et al.\ \cite{georgakopoulos1995overview} developed IOPE (Inputs, Outputs, Preconditions, Effects) service descriptions and AI-planning/workflow composition. Whereas service composition typically treats endpoints as passive functions assembled by an orchestrator, RCID models autonomous CCIs that independently authorize configurations, enforce local policy $\mathcal{A}_i$, and monitor execution relevance.
+    \item \textbf{Autonomic Computing and Decentralized Self-Adaptation:} Kephart and Chess \cite{kephart2003vision} introduced the MAPE-K feedback loop, extended through architecture-based evolution \cite{oreizy1999architecture}, Rainbow \cite{garlan2004rainbow}, decentralized control patterns \cite{weyns2013patterns}, and self-adaptive roadmaps \cite{delemos2013software}. Rather than adapting a single system's internal architecture under unified ownership, RCID maintains the \emph{joint relevance of a cross-boundary multi-party coalition} whose members retain independent administrative sovereignty.
+    \item \textbf{Autonomic Ensembles and Collective Adaptive Systems:} SCEL \cite{denicola2014programming} and Helena \cite{hennicker2014foundations} formalize dynamic component ensembles and role-based collectives. RCID proposes explicit tripartite directional $I/O$ complementarity ($S_{ij} \wedge M_{ij} \wedge Q_{ij}$), digest-bound multi-party acceptance ($\mathrm{NCS}$), and participant-local reservation and grant accounting.
+    \item \textbf{Object-Capability Security, Trust Boundaries, and Resource Reservations:} Building on capability protection \cite{dennis1966programming}, Miller's Object-Capability (OCAP) model \cite{miller2006robust}, advance resource reservations (GARA) \cite{foster2000qos}, and tussle-aware network boundaries \cite{clark2005tussle}, RCID models least-authority grants and capacity holds as bound to the active configuration digest $d_t$, so the abstract activation guard rejects artifacts carrying a mismatched digest.
+    \item \textbf{Cyber-Physical Systems (CPS) and V2X Cooperative Perception:} CPS foundations \cite{rajkumar2010cyber} and V2X cooperative perception surveys \cite{cui2022cooperative, huang2025v2x} highlight heterogeneity, asynchronous delay, alignment, and uncertainty across connected vehicles and infrastructure. RCID provides the general capability-negotiation, transformation-mapping, and coalition-reconfiguration layer required to coordinate heterogeneous CPS actors dynamically.
+\end{enumerate}
+
+Distributed transaction and lease services are additional comparators for the commitment layer. Gray and Lamport analyse consensus on transaction commit, while Burrows describes Chubby's lock service for loosely coupled distributed systems. These works clarify the established roles of atomic commit and lease/lock coordination; RCID's proposed distinction is the combination of participant-local capability negotiation, objective-bound SCM formation, and locally governed execution authority \cite{graylamport2006commit,burrows2006chubby}.
+
+\begin{table}[t]
+\centering
+\caption{Comparative architectural positioning across representative research paradigms.}
+\label{tab:positioning}
+\footnotesize
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.7cm} >{\raggedright\arraybackslash}p{2.9cm} >{\raggedright\arraybackslash}p{2.7cm} >{\raggedright\arraybackslash}p{2.8cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Research Stream} & \textbf{Capability \& Composition Model} & \textbf{Authority Locus} & \textbf{Resource \& Grant Mechanism} & \textbf{Runtime Feedback Concern} \\
+\midrule
+CNP \& Coalition Formation \cite{smith1980contract, sandholm1993implementation, sandholm1999coalition} & Fixed task/bid catalogue; partition utility & Bidding agents under protocol roles & Task awards and marginal-cost bids & Task completion, re-bidding, re-partitioning \\
+Social Commitments \& Institutions \cite{singh1999ontology, yolum2002flexible, esteva2001electronic} & Roles, dialogic scenes, normative rules & Agents governed by institutional norms & Normative commitment lifecycle & Fulfilment, violation, and sanction handling \\
+Semantic Services \& Workflows \cite{mcilraith2001semantic, martin2005bringing, rao2005survey} & IOPE profiles and workflow graphs & Orchestrator, planner, or choreography & External QoS/SLA contracts & Fault recovery and workflow re-planning \\
+MAPE-K \& Self-Adaptation \cite{kephart2003vision, garlan2004rainbow, weyns2013patterns} & Architectural component models & Central or decentralized controllers & Managed internal resource pools & Internal QoS and architectural invariant preservation \\
+Autonomic Ensembles \cite{denicola2014programming, hennicker2014foundations} & Attribute- or role-based dynamic groups & Component and ensemble policies & Coordination constraints & Dynamic membership and collective behavior \\
+OCAP \& Advance Reservations \cite{miller2006robust, foster2000qos} & Unforgeable capability references & Delegating capability holders & Least-authority tokens and capacity holds & Revocation, expiry, and concurrency safety \\
+\textbf{RCID Architecture} & \textbf{Dynamic $\mathrm{INCS}_i^t$ ($\Upsilon_i$); tripartite $I/O$ $\mathrm{Comp}_{ij}$} & \textbf{Participant-local $\mathcal{A}_i$; digest-bound $\mathrm{NCS}$} & \textbf{Digest-bound holds $\mathcal{R}_t$ \& scoped grants $\mathcal{G}_t$} & \textbf{Continuous commitment relevance, reconfiguration \& dissolution} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Formal Universe and Computer Cognitive Interface Model}
+
+Let $\mathcal{A}$ denote a finite or countable universe of autonomous computational participants, $\mathcal{S}_{\mathrm{sess}}$ a set of coordination sessions, $\mathcal{G}_{\mathrm{obj}}$ a set of cooperative objectives, and $\mathcal{T} = \mathbb{N}$ a discrete logical-time domain. Each participant $i \in \mathcal{A}$ owns a private local authority policy $\mathcal{A}_i$, a set of operational interfaces $\mathcal{O}_i$ (sensors, actuators, APIs, data streams), a local resource and spend ledger $L_i$, and a cognitive state $z_i(t)$.
+
+\begin{definition}[Computer Cognitive Interface]
+A \emph{Computer Cognitive Interface (CCI)} for participant $i \in \mathcal{A}$ is a nine-component tuple
+\begin{equation}
+\mathrm{CCI}_i = \langle \mathcal{O}_i, \mathcal{A}_i, \mathrm{INCS}_i, \mathrm{Per}_i, \mathrm{Int}_i, \mathrm{Neg}_i, \mathrm{Act}_i, \mathrm{Mon}_i, \mathrm{Cor}_i \rangle,
+\end{equation}
+where $\mathrm{Per}_i$ acquires environmental and peer observations; $\mathrm{Int}_i$ interprets them against local policy and objective predicates; $\mathrm{Neg}_i$ proposes and evaluates candidate bindings; $\mathrm{Act}_i$ performs only locally authorised actions; $\mathrm{Mon}_i$ compares observed outcomes with expected outcomes; and $\mathrm{Cor}_i$ is the composite correction operator, modelled as $\mathrm{Cor}_i=\langle\mathrm{Pred}_i,\mathrm{Rev}_i\rangle$. Its predictive subcomponent $\mathrm{Pred}_i$ forecasts objective-relevant context, capability availability, dependency status, and potential guard violations over a finite horizon; its revision subcomponent updates estimates, context, capability proposals, or commitments in response to forecast risk, observed deviations, and prediction error. Thus prediction is explicitly a sub-element of correction, not an independent authority or a separate sovereign stage. These are logical responsibilities, not necessarily separate processes or strictly serial stages. Any resulting change to a committed configuration remains subject to local policy and renewed acceptance requirements.
+\end{definition}
+
+\begin{definition}[Bounded Prediction and Prediction-Guided Correction]
+For participant $i$, the predictive subcomponent $\mathrm{Pred}_i$ of the composite correction operator $\mathrm{Cor}_i$ produces a forecast over finite horizon $h_i$ as $\widehat{\Pi}_i(t,h_i)=\langle \widehat{e}_i(t+\tau),U_i(t,\tau),q_i(t,\tau),\mathsf{prov}_i\rangle_{0<\tau\le h_i}$, where $\widehat{e}_i$ is a forecast of objective-relevant context, $U_i$ describes uncertainty or an admissible error bound, $q_i$ records confidence or calibration information, and $\mathsf{prov}_i$ identifies evidence/model provenance. The revision subcomponent of $\mathrm{Cor}_i$ may act when observed prediction error exceeds a locally authorised tolerance or when the forecast indicates that a viability guard may be breached within $h_i$. No universal prediction-accuracy guarantee is assumed.
+\end{definition}
+
+\begin{definition}[Interaction Context and Individual Negotiable Capability Space]
+\label{def:incs}
+An interaction context at logical time $t \in \mathcal{T}$ is
+$\kappa_t = \langle s, t, g, e_t, p_t \rangle$, where
+$s \in \mathcal{S}_{\mathrm{sess}}$ is the session identifier,
+$g \in \mathcal{G}_{\mathrm{obj}}$ is the target objective,
+$e_t$ is the observed environment state, and $p_t$ encodes active
+policy facts. Participant $i$'s \emph{Individual Negotiable Capability
+Space} (INCS) is
+\begin{equation}
+\mathrm{INCS}_i(\kappa_t) = \langle K_i^t, I_i^t, O_i^t, D_i^t, C_i^t, V_i^t \rangle,
+\end{equation}
+The adjective \emph{Individual} denotes that the space is maintained
+for and governed by participant $i$; its temporal evolution is
+represented separately by $t$ and $V_i^t$. The adjective
+\emph{Negotiable} denotes that the space describes capabilities,
+contracts, offers, dependencies, and constraints that participant $i$
+may expose, acquire, extend, or consider during negotiation. It does
+not mean that those capabilities have already been accepted by another
+participant, committed to a joint configuration, or authorised for
+execution. The space comprises capability descriptors $K_i^t$, input
+contracts $I_i^t$, output offers $O_i^t$, dependency requirements
+$D_i^t$, operational/policy constraints $C_i^t$, and state version
+$V_i^t \in \mathbb{N}$.
+\end{definition}
+
+An Individual Negotiable Capability Space is not itself a registry. It is the participant-local, policy-governed capability space used in negotiation. It may be populated or enriched using information obtained from registries or other peers. It evolves through policy-checked acquisition and feedback revision:
+\begin{equation}
+\mathrm{INCS}_i^{t+1} = \Upsilon_i(\mathrm{INCS}_i^t, \eta_t; \mathcal{A}_i), \qquad \kappa_{t+1} = \Phi_{\mathrm{ctx}}(\kappa_t, \mathrm{Obs}_t, \mathrm{Act}_t),
+\end{equation}
+where $\eta_t$ represents newly acquired capability modules, schema adapters, or monitored feedback permitted by $\mathrm{Admit}_{\Upsilon}(\mathrm{INCS}_i^t, \eta_t, \mathcal{A}_i)$. Crucially, acquiring a capability into $\mathrm{INCS}_i^{t+1}$ expands what participant $i$ can \emph{negotiate}, but never bypasses local authorization or resource accounting when exercising it.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[>=Stealth, node distance=0.55cm and 0.75cm,
+ cci/.style={draw,rounded corners=4pt,minimum width=2.55cm,minimum height=0.82cm,align=center,font=\small},
+ flow/.style={->,thick}, feedback/.style={->,thick,dashed}]
+\node[cci] (per) {1. Perceive};
+\node[cci,right=of per] (int) {2. Interpret};
+\node[cci,right=of int] (neg) {3. Negotiate};
+\node[cci,right=of neg] (act) {4. Local authorise / execute};
+\node[cci,below=1.15cm of act] (mon) {5. Monitor};
+\node[cci,left=of mon] (cor) {6. Correct / revise};
+\draw[flow] (per)--(int); \draw[flow] (int)--(neg); \draw[flow] (neg)--(act);
+\draw[flow] (act)--(mon); \draw[flow] (mon)--(cor);
+\draw[feedback] (cor.south) -- ++(0,-0.5) -| node[pos=0.25,below,font=\scriptsize]{revise context, model, INCS, or commitments} (per.south);
+\node[draw,dashed,rounded corners=3pt,align=center,font=\scriptsize,below=0.45cm of neg,minimum width=3.0cm] (pred) {Prediction $\mathrm{Pred}_i$\emph{ within }$\mathrm{Cor}_i$\\finite horizon; uncertainty; provenance};
+\draw[feedback] (pred.north) -- (neg.south);
+\end{tikzpicture}
+\caption{The CCI cycle has six logical responsibilities. Bounded prediction is nested within the composite correction operator; its forecasts can inform subsequent negotiation and locally authorised action. Monitoring compares expected and observed outcomes, while correction revises estimates or commitments.}
+\label{fig:cci-loop}
+\end{figure}
+
+\section{Directional $I/O$ Complementarity and Multi-Participant NCS}
+
+\subsection{Tripartite Contextual $I/O$ Complementarity}
+
+Cooperation between heterogeneous computers rarely rests on identical interface names. Instead, participant $i$ produces an output $o \in O_i^t$ that can satisfy participant $j$'s input requirement $\iota \in I_j^t$ once transformed by an agreed mapping $\phi_{ij} : \mathrm{Dom}(o) \to \mathrm{Img}(\phi_{ij})$ (which may be the identity map when schemas already align).
+
+\begin{definition}[Contextual $I/O$ Complementarity]
+Given producer $i$, consumer $j$, output $o \in O_i^t$, input $\iota \in I_j^t$, transformation $\phi_{ij}$, and context $\kappa_t$, \emph{contextual $I/O$ complementarity} holds, written $\mathrm{Comp}_{ij}(o, \iota, \phi_{ij}, \kappa_t)$, if and only if
+\begin{equation}
+\mathrm{Comp}_{ij}(o, \iota, \phi_{ij}, \kappa_t) \iff S_{ij}(o, \iota, \phi_{ij}) \;\wedge\; M_{ij}(o, \iota, \phi_{ij}, \kappa_t) \;\wedge\; Q_{ij}(o, \iota, \phi_{ij}, \kappa_t),
+\end{equation}
+where:
+\begin{itemize}[leftmargin=1.5em, itemsep=0.2em]
+    \item $S_{ij}(o, \iota, \phi_{ij})$ (\textbf{Structural compatibility}): $\mathrm{Img}(\phi_{ij})$ conforms to the syntactic type and schema contract of $\iota$.
+    \item $M_{ij}(o, \iota, \phi_{ij}, \kappa_t)$ (\textbf{Semantic compatibility}): transformed values preserve the domain semantics, units, coordinate frames, and postcondition predicates required by $\iota$ under $\kappa_t$.
+    \item $Q_{ij}(o, \iota, \phi_{ij}, \kappa_t)$ (\textbf{Operational compatibility}): freshness bounds, latency budgets, provenance, trust level, and local policy constraints are satisfied under $\kappa_t$.
+\end{itemize}
+\end{definition}
+
+Complementarity is inherently \emph{directional}: $\mathrm{Comp}_{ij}$ does not imply $\mathrm{Comp}_{ji}$. Pipelines and directed acyclic graphs (DAGs) naturally compose asymmetric producers, enrichers, and consumers, whereas closed-loop control workflows may require bidirectional complementarity ($\mathrm{Comp}_{ij}$ and $\mathrm{Comp}_{ji}$). Moreover, $\phi_{ij}$ adapts an existing output offer, whereas $\Upsilon_i$ modifies participant $i$'s underlying negotiable capability space.
+
+\begin{definition}[Registry Independence]
+A configuration mechanism is \emph{registry-independent} if its admissibility and participant-local execution guards do not require a registry to act as a mandatory authority. A registry may return candidate descriptors, metadata, trust information, or coordination hints. For participant $i$, however, acceptance, local policy evaluation, reservation, grant issuance, and execution eligibility are determined by locally verifiable evidence and local policy. In particular, changing or removing a registry hint, while holding all locally validated evidence and configuration-relevant inputs fixed, does not by itself change $i$'s local execution decision.
+\end{definition}
+
+\begin{remark}
+Registry independence is not equivalent to registry unavailability tolerance for every discovery protocol. It is an authority-separation property: registry-assisted discovery is permitted, but registry output alone cannot create participant acceptance or execution authority. Identity and trust attestations obtained through a registry remain subject to participant-local validation and trust policy.
+\end{remark}
+
+\subsection{Multi-Participant Negotiated Capability Space ($\mathrm{NCS}$)}
+
+For a selected configuration $X$, let $F_X$ be the set of context fields referenced by its selected capability contracts, transformations, dependency predicates, local mandates, grant conditions, freshness constraints, and objective invariants. Define the configuration-relevant context projection by
+\[
+\pi_{\mathrm{ctx}}(X,\kappa_t)=\kappa_t\!\upharpoonright_{F_X},
+\]
+where $\upharpoonright$ denotes restriction to the declared field set $F_X$. This projection is only as sound as the completeness of the dependency and field declarations: an omitted but operationally relevant field would invalidate the intended change-detection argument.
+
+For a coalition candidate $S \subseteq \mathcal{A}$ ($|S| \ge 2$)
+pursuing objective $g$ at context $\kappa_t$, define the selected
+participant-local configuration
+\[
+x_i =
+\langle K_i^X,I_i^X,O_i^X,D_i^X,C_i^X\rangle
+\]
+for each $i\in S$, where
+\[
+\begin{aligned}
+K_i^X&\subseteq K_i^t, &
+I_i^X&\subseteq I_i^t, &
+O_i^X&\subseteq O_i^t,\\
+D_i^X&\subseteq D_i^t, &
+C_i^X&\subseteq C_i^t.
+\end{aligned}
+\]
+The selected configuration retains the source INCS version $V_i^t$
+as provenance and version evidence; that version is not itself a
+selected capability. Let
+\[
+\mathrm{Cand}(S,\kappa_t,g)
+\]
+denote the set of candidate multi-participant configurations
+\[
+X=\langle\{x_i\}_{i\in S},E_X\rangle,
+\]
+where $E_X\subseteq S\times S$ is the directed complementarity
+graph of annotated edges
+\[
+e=(i\xrightarrow{o,\iota,\phi_{ij}}j).
+\]
+Each selected component must originate in the corresponding
+participant-local INCS, while its use in $X$ remains subject to
+the subsequent mutual-acceptance, dependency, local-admissibility,
+and execution-authority conditions. Let $\mathrm{cl}_D(\mathrm{Deps}(X))$ be the transitive dependency closure of $X$, and let
+\begin{equation}
+d_t = \mathrm{dig}\!\left(X, \pi_{\mathrm{ctx}}(X,\kappa_t), \mathrm{cl}_D(\mathrm{Deps}(X))\right)
+\end{equation}
+denote a cryptographic digest of a canonical encoding of the selected configuration, its configuration-relevant context projection, and dependency closure. The formal model treats canonical encoding as deterministic and assumes collision resistance for the cryptographic implementation; it does not assume a mathematically collision-free hash.
+
+\begin{definition}[Multi-Participant Admissible $\mathrm{NCS}$]
+\label{def:ncs}
+The active \emph{Negotiated Capability Space} for participant set $S \subseteq \mathcal{A}$ and objective $g$ at logical time $t$ is
+\begin{equation}
+\begin{aligned}
+\mathrm{NCS}_{\mathrm{active}}(S,t;g)=\{X\in\mathrm{Cand}(S,\kappa_t,g)\mid{}&
+\mathrm{MutualAcc}(X,d_t)\wedge\mathrm{ValidDeps}(X,d_t,t)\\
+&\wedge\mathrm{LocalAdm}(X,S,t)\}.
+\end{aligned}
+\end{equation}
+Here, $\mathrm{MutualAcc}(X,d_t)$ is a meta-level predicate: each participant bound by $X$ has supplied a locally recorded, attributable acceptance of $d_t$. It is not a global atomic-commit primitive and does not imply simultaneous observation of all acceptances. $\mathrm{ValidDeps}(X,d_t,t)$ requires every edge and dependency in the declared closure to remain valid at time $t$. $\mathrm{LocalAdm}(X,S,t)$ requires each selected $x_i$ to satisfy participant $i$'s own policy $\mathcal A_i$. This is an abstract admissibility criterion; a distributed protocol for discovering whether all local records exist is outside the present formal model.
+\end{definition}
+
+The term \emph{Negotiated Capability Space} is retained for this
+structured set of mutually accepted multi-participant arrangements.
+An NCS is not a pooled inventory of participant capabilities, nor
+is it the union or literal intersection of the participants' INCSs.
+The INCS remains participant-local; the NCS describes configurations
+formed by selecting from those spaces and satisfying the stated
+mutual-acceptance, dependency, and local-admissibility conditions.
+In particular, membership in $\mathrm{NCS}_{\mathrm{active}}$
+establishes negotiated admissibility, not by itself execution
+authority or operational viability. Formation of an executable SCM
+requires the additional resource, grant, mandate, and viability
+conditions defined in Section~5.
+
+Because $d_t$ binds the selected configuration, its declared context projection, and its dependency closure—not the participant's entire INCS—an unrelated capability addition outside the selected configuration and its declared dependencies does not by itself alter the digest. A change to a bound field changes the canonical digest input; the cryptographic implementation is expected to make a resulting digest collision computationally infeasible. For any proposed replacement configuration $X'$ in a new epoch, activation requires a valid, attributable acceptance record for the new digest from every participant bound to $X'$. Acceptance records from an earlier epoch are not carried forward as authority to execute in the new epoch. This rule is deliberately conservative: it avoids relying on an incompletely specified test of which participants are ``affected'' by a configuration change.
+
+The proposed alternative is not simply decentralization. Its potential advantage arises from the scope of reassessment and repair. A centralized or globally integrated approach may perform registry-wide candidate search, broad state synchronization, or global workflow replanning after a change. RCID instead seeks to confine negotiation and reassessment to relevant participant neighborhoods, invalidate configuration digests only when their declared context projection or dependency closure changes, and repair only the affected subgraph where the remaining configuration can be shown viable. A newly acquired capability that is irrelevant to an active configuration need not trigger its re-integration. These mechanisms suggest a testable reduction in coordination work, but do not establish lower computational complexity in every case; their benefit depends on graph structure, dependency locality, change distribution, and protocol overhead.
+
+\begin{definition}[Configuration-Local Change Impact]
+For an active configuration $X$ with participant set $S$, let
+$\mathsf{B}_X$ be the finite set of configuration-bound elements,
+including selected capability instances, complementarity-edge
+predicates, declared dependency predicates, local mandates,
+resource claims, grant conditions, and objective-relevant context
+fields. Let $\mathsf{D}_X\subseteq\mathsf{B}_X\times\mathsf{B}_X$
+be the declared dependency relation, and let
+$\mathsf{Seed}_X(\Delta)\subseteq\mathsf{B}_X$ contain exactly
+those bound elements whose declared input fields are directly
+changed by event $\Delta$.
+
+Let
+\[
+\mathsf{Impact}_X(\Delta)
+=
+\operatorname{cl}_{\mathsf{D}_X}
+\bigl(\mathsf{Seed}_X(\Delta)\bigr)
+\]
+be the reflexive transitive dependency closure of those directly
+changed elements. Let
+$\mathsf{Owner}_X(z)\subseteq S$ identify the participants
+whose selected capabilities, local mandates, resource claims,
+or execution obligations are represented by element $z$.
+The affected participant set is
+\[
+S_{\mathrm{imp}}(X,\Delta)
+=
+\bigcup_{z\in\mathsf{Impact}_X(\Delta)}
+\mathsf{Owner}_X(z).
+\]
+
+If $\Delta$ changes a global objective invariant, an undeclared
+dependency is detected, or the declared impact relation is
+incomplete, the conservative affected set is defined to be
+$S_{\mathrm{imp}}(X,\Delta)=S$.
+
+A change is \emph{configuration-local} only when
+$S_{\mathrm{imp}}(X,\Delta)\subsetneq S$, the declared dependency
+relation is complete for the affected objective conditions, and
+no global objective invariant is changed.
+\end{definition}
+
+\begin{remark}[Locality and digest invalidation]
+The context projection and declared dependency closure permit RCID to distinguish changes relevant to an active configuration from changes confined to unrelated participant capabilities or context fields. An addition $\eta_t$ to $\mathrm{INCS}_i$ does not by itself require active-configuration invalidation when it is outside the selected configuration and its declared dependency closure and does not alter any policy, mandate, resource, or objective condition governing the active deal. Where a change is configuration-local, reassessment may be confined to the affected region and its dependency closure, provided that all unaffected commitments are independently shown to remain valid. This is a conditional locality principle, not an unconditional guarantee that every local change can be repaired without wider coordination.
+\end{remark}
+
+\begin{definition}[Objective Specification and Trace Satisfaction]
+An objective is a tuple $g=\langle P_{\mathrm{out}},\mathcal{I},\mathcal{B}\rangle$, where $P_{\mathrm{out}}$ is a terminal or streamed output predicate, $\mathcal{I}$ is a set of contextual invariants, and $\mathcal{B}$ specifies operational bounds. For participant set $S$ and context $\kappa_t$, $\mathrm{Sat}(S,g,\kappa_t)$ holds iff there exist an admissible configuration $X$ and a causally valid execution trace $\pi$ such that every participant-local policy and mandate is respected, all required dependency and resource conditions hold throughout $\pi$, the invariants $\mathcal{I}$ are preserved, the bounds $\mathcal{B}$ are met, and $P_{\mathrm{out}}$ holds on the resulting output. Structural I/O complementarity alone is therefore insufficient to establish objective satisfaction.
+\end{definition}
+
+\begin{remark}[Participant cardinality]
+The general RCID model permits any coalition cardinality $N\geq 2$. Two participants are sufficient to constitute an SCM when their admissible complementary capabilities jointly satisfy the objective and neither participant can satisfy it alone under the same context and admissibility assumptions. Configurations with three or more participants are useful for illustrating multi-stage composition, branching dependencies, and redundancy, but impose no additional minimum-cardinality requirement. The existence of a multi-participant configuration does not, by itself, establish non-trivial synergy; singleton unachievability must be shown under the same objective, context, and admissibility assumptions.
+\end{remark}
+
+\section{Synergistic Capability Molecules (SCMs) for \texorpdfstring{$N \geq 2$}{N >= 2} Participants}
+
+When two or more autonomous computers select a configuration
+$X\in\mathrm{NCS}_{\mathrm{active}}(S,t;g)$, they have established
+a mutually accepted, locally admissible arrangement. Such an
+arrangement constitutes an executable Synergistic Capability
+Molecule (SCM) only when the additional SCM viability conditions
+hold, including valid directional complementarity, participant-local
+acceptance, policies and mandates, resource reservations, scoped
+grants, and dependency validity. Thus, an admissible NCS configuration
+is a necessary negotiated arrangement for the corresponding SCM,
+but NCS membership alone does not establish SCM viability or
+execution authority. Nor does the existence of an SCM, by itself,
+establish non-trivial synergy; that stronger property requires that
+no singleton participant can achieve the same objective under the
+same context and admissibility assumptions. $\mathrm{NCS}_{\mathrm{active}}(S,t;g)$, they may form a transient cooperative assembly termed a \emph{Synergistic Capability Molecule} (SCM), provided that the objective and participant-local admissibility conditions are satisfied. The existence of an SCM does not, by itself, imply non-trivial synergy; that stronger property requires that no singleton participant can achieve the same objective under the same context and admissibility assumptions.
+
+\begin{definition}[Synergistic Capability Molecule]
+A \emph{Synergistic Capability Molecule} for objective $g$ at
+logical time $t$ is a nine-component tuple
+\begin{equation}
+M_g(t) =
+\langle S, E_t, X_t, \mathcal{R}_t, \mathcal{G}_t,
+\kappa_t, \sigma_t, \nu_t, d_t \rangle,
+\end{equation}
+The tuple components are:
+\begin{description}[leftmargin=1.4cm,style=nextline]
+  \item[$S$] the set of participating CCIs;
+  \item[$E_t$] the active complementarity/dependency graph;
+  \item[$X_t$] the selected configuration in $\mathrm{Cand}(S,\kappa_t,g)$;
+  \item[$\mathcal R_t$] participant-local resource reservations;
+  \item[$\mathcal G_t$] scoped, time-bounded authorization grants;
+  \item[$\kappa_t$] the interaction context;
+  \item[$\sigma_t$] the lifecycle phase, drawn from the finite set $\Sigma$;
+  \item[$\nu_t$] the monotonically increasing configuration epoch;
+  \item[$d_t$] the digest $\mathrm{dig}(X_t,\pi_{\mathrm{ctx}}(X_t,\kappa_t),\mathrm{cl}_D(\mathrm{Deps}(X_t)))$.
+\end{description}
+The phase set is
+\[
+\begin{aligned}
+\Sigma=\{&\mathrm{FORMING},\mathrm{CAP\_CONV},\mathrm{DEAL\_CONV},\\
+&\mathrm{EXECUTING},\mathrm{IMPAIRED},\mathrm{RECOVERING},\mathrm{DISSOLVED}\}.
+\end{aligned}
+\]
+\end{definition}
+
+An SCM is \emph{not} a centralized virtual machine or merged administrative entity. Every computer $i \in S$ retains independent identity, local policy $\mathcal{A}_i$, private ledger $L_i$, and unilateral revocation rights over its own reservations and grants.
+
+\begin{remark}[Configuration epoch and digest]
+The configuration epoch $\nu_t$ and digest $d_t$ serve
+different purposes. The epoch identifies the successive
+configuration generation, while the digest identifies the
+canonical selected configuration, its declared context
+projection, and its dependency closure. Acceptance records,
+grants, and activation evidence are bound to both values.
+An epoch change therefore requires fresh evidence even where
+two successive configurations happen to have identical
+canonical digest inputs. Conversely, a changed digest within
+a configuration generation must also fail the applicable
+digest-equality guard.
+\end{remark}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  >=Stealth,
+  node distance=1.35cm and 2.1cm,
+  comp/.style={draw, rounded corners=4pt, minimum width=2.5cm, minimum height=1.15cm, align=center, font=\small},
+  bound/.style={draw, dashed, rounded corners=6pt, inner sep=7pt, gray!70!black},
+  scm/.style={draw, thick, rounded corners=5pt, fill=gray!8, minimum width=9.2cm, minimum height=1.05cm, align=center, font=\small}
+]
+  \node[comp] (c1) {\textbf{Computer 1 ($\mathrm{CCI}_1$)}\\{\scriptsize $\mathcal{A}_1, L_1$ (Sense/Observe)}};
+  \node[comp, right=of c1] (c2) {\textbf{Computer 2 ($\mathrm{CCI}_2$)}\\{\scriptsize $\mathcal{A}_2, L_2$ (Enrich/Transform)}};
+  \node[comp, right=of c2] (c3) {\textbf{Computer 3 ($\mathrm{CCI}_3$)}\\{\scriptsize $\mathcal{A}_3, L_3$ (Decide/Actuate)}};
+
+  \node[bound, fit=(c1), label={[font=\scriptsize]below:Sovereign Domain 1}] (b1) {};
+  \node[bound, fit=(c2), label={[font=\scriptsize]below:Sovereign Domain 2}] (b2) {};
+  \node[bound, fit=(c3), label={[font=\scriptsize]below:Sovereign Domain 3}] (b3) {};
+
+  \draw[->, thick] (c1.east) -- node[above, font=\scriptsize] {$O_1 \xrightarrow{\phi_{12}} I_2$} (c2.west);
+  \draw[->, thick] (c2.east) -- node[above, font=\scriptsize] {$O_2 \xrightarrow{\phi_{23}} I_3$} (c3.west);
+
+  \node[scm, below=1.35cm of b2] (m) {\textbf{Synergistic Capability Molecule $M_g(t)$}: $\mathrm{NCS}(\{1,2,3\}, t; g)$, digest $d_t$, holds $\mathcal{R}_t$, grants $\mathcal{G}_t$};
+  \draw[->, dashed] (b1.south) -- (m.north west);
+  \draw[->, dashed] (b2.south) -- (m.north);
+  \draw[->, dashed] (b3.south) -- (m.north east);
+\end{tikzpicture}
+\caption{Three autonomous computers interconnected via CCIs into a Synergistic Capability Molecule $M_g(t)$. Directional $I/O$ complementarity links outputs to inputs while authority and ledgers remain strictly participant-local.}
+\label{fig:three-cci-scm}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  >=Stealth,
+  nbox/.style={draw, circle, minimum size=1.15cm, align=center, font=\small},
+  stage/.style={draw, rounded corners=3pt, fill=gray!8, minimum width=3.7cm, minimum height=1.0cm, align=center, font=\scriptsize}
+]
+  \node[nbox] (p1) at (0, 1.5) {$P_1$};
+  \node[nbox] (p2) at (2.5, 2.4) {$P_2$};
+  \node[nbox] (p3) at (2.5, 0.6) {$P_3$};
+  \node[nbox] (p4) at (5.2, 1.5) {$P_4$};
+
+  \draw[->, thick] (p1) -- node[above left, font=\scriptsize] {$\phi_{12}$} (p2);
+  \draw[->, thick] (p1) -- node[below left, font=\scriptsize] {$\phi_{13}$} (p3);
+  \draw[->, thick] (p2) -- node[above right, font=\scriptsize] {$\phi_{24}$} (p4);
+  \draw[->, thick] (p3) -- node[below right, font=\scriptsize] {$\phi_{34}$} (p4);
+  \draw[->, dashed, blue!70!black] (p4.south) to[out=250,in=290,looseness=1.2]
+    node[pos=0.52, below=6pt, font=\scriptsize, fill=white, inner sep=1.5pt] {feedback $\phi_{41}$} (p1.south);
+
+  \node[stage] (s1) at (8.8, 2.65) {\textbf{1. Capability Convergence}\\$\mathrm{INCS}_i \xrightarrow{\Upsilon_i} \mathrm{Comp}_{ij}$};
+  \node[stage] (s2) at (8.8, 1.25) {\textbf{2. Deal Convergence}\\$\mathrm{NCS}(S,t;g)$; $d_t$, $\mathcal{R}_t$, $\mathcal{G}_t$};
+  \node[stage] (s3) at (8.8, -0.15) {\textbf{3. Execution Convergence}\\continuous $\mathrm{Viable}(M_g, t)$};
+  \draw[->, thick] (s1) -- (s2);
+  \draw[->, thick] (s2) -- (s3);
+  \draw[->, dashed, blue!70!black] (s3.east) -- ++(0.72,0) |- ([yshift=0.10cm]s1.east);
+\end{tikzpicture}
+\caption{Four-participant instance of the general $N$-participant complementarity model. The directed graph illustrates parallel enrichment paths and a feedback edge $\phi_{41}$ coupled to capability convergence, deal convergence, and ongoing execution relevance.}
+\label{fig:n-cci-convergence}
+\end{figure}
+
+Figure~\ref{fig:three-cci-scm} illustrates a three-participant instance of a serial composition. Figure~\ref{fig:n-cci-convergence} illustrates a four-participant instance of the general $N\geq 2$ model, with parallel enrichment paths and a feedback edge $\phi_{41}$. Neither illustration imposes a minimum coalition size beyond two participants. The accompanying three-stage convergence model comprises \emph{capability convergence} (discovering and adapting complementary offers), \emph{deal convergence} (digest-bound acceptance, reservations, and grants), and \emph{execution convergence} (sustaining viability as monitored context changes).
+
+\begin{definition}[SCM Viability]
+\label{def:scm-viability}
+An SCM $M_g(t)$ is \emph{viable} at logical time $t$, written $\mathrm{Viable}(M_g,t)$, if and only if
+\begin{equation}
+\begin{aligned}
+\mathrm{Viable}(M_g,t) \iff {}&
+\mathrm{CompGraph}(E_t,X_t,\kappa_t)
+\wedge \mathrm{AccAll}(d_t,S)\\
+&\wedge \mathrm{LocalPolicyValid}(X_t,S,t)
+\wedge \mathrm{MandatesValid}(X_t,S,t)\\
+&\wedge \mathrm{ResFeas}(\mathcal R_t,t)
+\wedge \mathrm{GrantsValid}(\mathcal G_t,t,d_t)\\
+&\wedge \mathrm{DepsValid}(d_t,t).
+\end{aligned}
+\end{equation}
+Here, $\mathrm{CompGraph}$ requires contextual directional complementarity on every selected edge; $\mathrm{AccAll}$ requires attributable, participant-local acceptance of the active digest by all participants bound to the configuration; $\mathrm{LocalPolicyValid}$ requires every selected capability and proposed action to remain admissible under the corresponding participant's local policy; $\mathrm{MandatesValid}$ requires every execution mandate to remain within its authorised scope, resource ceiling, and validity interval; $\mathrm{ResFeas}$ requires all bound reservation claims to remain active and within capacity; $\mathrm{GrantsValid}$ requires unexpired, unrevoked, scope-matching grants bound to $d_t$; and $\mathrm{DepsValid}$ requires the declared transitive dependency closure to remain valid.
+\end{definition}
+
+\begin{definition}[Non-Trivial and Irreducible Synergy]
+\label{def:nontrivial-synergy}
+Let $\mathrm{Sat}(C, g, \kappa_t) \in \{0, 1\}$ denote whether subset $C \subseteq \mathcal{A}$ admits a viable, policy-admissible configuration achieving objective $g$ under context $\kappa_t$. Coalition $S$ ($|S| \ge 2$) exhibits \emph{non-trivial synergy} for $(g, \kappa_t)$ when
+\begin{equation}
+\mathrm{Sat}(S, g, \kappa_t) = 1 \qquad \text{and} \qquad \forall i \in S,\;\; \mathrm{Sat}(\{i\}, g, \kappa_t) = 0,
+\end{equation}
+and \emph{irreducible synergy} when $\forall C \subsetneq S,\; \mathrm{Sat}(C, g, \kappa_t) = 0$.
+\end{definition}
+
+\section{Coalition Resilience, Replaceability, and Dissolution}
+
+Because multi-computer coalitions operate in dynamic environments, individual nodes may experience hardware degradation, sensor occlusion, policy revocation, or network disconnection. Rather than treating every fault as fatal, RCID classifies participants structurally with respect to minimal sufficient coalitions.
+
+\begin{definition}[Minimal Sufficient Coalitions, Essentiality, and Replaceability]
+Define the sufficient sub-coalitions relative to active coalition $S$ by
+\[
+\mathcal{F}_S(g,\kappa_t)=\{C\subseteq S\mid \mathrm{Sat}(C,g,\kappa_t)\}.
+\]
+The family of subset-minimal sufficient coalitions is
+\[
+\mathcal{M}_S(g,\kappa_t)=\{C\in\mathcal{F}_S(g,\kappa_t)\mid
+\forall C'\subsetneq C,\; C'\notin\mathcal{F}_S(g,\kappa_t)\}.
+\]
+Relative to active coalition $S$:
+\begin{enumerate}[leftmargin=1.5em, itemsep=0.2em]
+    \item Participant $i\in S$ is \textbf{essential} iff $\mathcal{M}_S(g,\kappa_t)\neq\varnothing$ and $i\in\bigcap_{C\in\mathcal{M}_S(g,\kappa_t)}C$.
+    \item Participant $i\in S$ is \textbf{internally redundant} iff $\mathrm{Sat}(S\setminus\{i\},g,\kappa_t)$ holds.
+    \item Participant $i\in S$ is \textbf{externally replaceable} iff there exists $j\in\mathcal A\setminus S$ such that $\mathrm{Sat}((S\setminus\{i\})\cup\{j\},g,\kappa_t)$ holds, every affected participant's local policy permits the replacement, and fresh acceptance is recorded for the new epoch and digest.
+\end{enumerate}
+\end{definition}
+
+When monitoring detects impairment, an internally redundant member can be pruned, or an externally replaceable member $i$ can be substituted by $j$ in a recovery epoch ($\nu_t \mapsto \nu_t+1$), generating a fresh configuration digest (assumed distinct under the stated digest-collision assumption) that must be accepted by affected participants before reactivation. If an essential participant is neither internally redundant nor externally replaceable within the bounded recovery budget, the specified lifecycle policy directs the SCM to terminal dissolution.
+
+\begin{definition}[Admissible Reconfiguration and Forced Dissolution]
+For an impaired SCM with active coalition $S$, failed participant $i\in S$, and remaining recovery budget $b_t\in\mathbb N$, an \emph{admissible recovery candidate} is either:
+
+\begin{enumerate}[label=(\roman*), leftmargin=1.5em, itemsep=0.15em]
+    \item an internally sufficient coalition $S\setminus\{i\}$ satisfying the objective under the current context; or
+    \item an externally substituted coalition $(S\setminus\{i\})\cup\{j\}$ for some $j\notin S$, satisfying the objective and all affected participants' local policy, mandate, complementarity, reservation, grant, and fresh-acceptance conditions.
+\end{enumerate}
+
+A recovery transition is admissible only when $b_t>0$ and a recovery candidate can be validated and admitted under a new configuration epoch and digest. Forced dissolution is required when no admissible recovery candidate exists or when the recovery budget is exhausted. An SCM in the $\mathrm{IMPAIRED}$ or $\mathrm{RECOVERING}$ phase is not permitted to execute objective actions under its invalidated configuration.
+\end{definition}
+
+\begin{theorem}[No Execution Under an Invalidated Configuration]
+\label{thm:no-zombie-execution}
+Assume every transition from $\mathrm{EXECUTING}$ following a detected viability failure enters $\mathrm{IMPAIRED}$ before further objective actions are permitted. Assume that reactivation is possible only after successful validation of an admissible recovery candidate under a new epoch and digest, and that forced dissolution disables activation under the invalidated configuration. Then no reachable execution trace contains an objective action performed under a configuration after that configuration has been declared impaired and before a newly validated configuration has been activated.
+\end{theorem}
+
+\begin{proof}
+By the first assumption, detection of a viability failure moves the SCM from $\mathrm{EXECUTING}$ to $\mathrm{IMPAIRED}$ before any subsequent objective action can be admitted under the invalidated configuration. By the second assumption, the only route back to $\mathrm{EXECUTING}$ is successful validation and activation of a recovery candidate under a new epoch and digest. By the third assumption, forced dissolution disables activation under the invalidated configuration. Thus, between impairment and valid reactivation, no transition permits objective execution under the invalidated configuration. The claim follows from the transition guards.
+\end{proof}
+
+\begin{definition}[Explicit SCM Dissolution]
+\label{def:scm-dissolution}
+\emph{Dissolution} is the terminal transition into $\sigma=\mathrm{DISSOLVED}$ with terminal reason
+\[
+\rho\in\{\mathrm{COMPLETED},\mathrm{ABORTED},\mathrm{UNRECOVERABLE\_FAULT},\mathrm{EXHAUSTED}\}.
+\]
+Dissolution disables further activation under digest $d_t$, revokes provisional grants, releases uncommitted reservation claims, settles or forfeits active spend holds according to the participant-local settlement policy and available outcome evidence, records a terminal transcript, and closes session bindings. The present model specifies this lifecycle obligation but does not implement a cross-domain settlement protocol.
+\end{definition}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  >=Stealth,
+  node distance=1.15cm and 1.45cm,
+  st/.style={draw, rounded corners=4pt, minimum width=2.2cm, minimum height=0.8cm, align=center, font=\scriptsize},
+  term/.style={draw, double, rounded corners=4pt, minimum width=2.5cm, minimum height=0.85cm, align=center, font=\scriptsize}
+]
+  \node[st] (form) {FORMING};
+  \node[st, right=of form] (cap) {CAP\_CONV};
+  \node[st, right=of cap] (deal) {DEAL\_CONV};
+  \node[st, right=of deal] (exec) {EXECUTING};
+  \node[st, below=of deal] (imp) {IMPAIRED};
+  \node[st, left=of imp] (rec) {RECOVERING\\{\scriptsize epoch+1, new $d$}};
+  \node[term, right=of imp] (diss) {DISSOLVED\\{\scriptsize completed / aborted / failed}};
+
+  \draw[->] (form) -- (cap);
+  \draw[->] (cap) -- (deal);
+  \draw[->] (deal) -- node[above, font=\tiny] {guards OK} (exec);
+  \draw[->] (exec) -- node[right, font=\tiny] {fault / drift} (imp);
+  \draw[->] (deal) -- (imp);
+  \draw[->] (imp) -- (rec);
+  \draw[->] (rec.north east) to[out=55,in=235] node[left, font=\tiny, fill=white, inner sep=1pt] {new epoch; fresh acceptance} (deal.south west);
+  \draw[->] (imp) -- node[above, font=\tiny] {essential loss} (diss);
+  \draw[->, dashed] (rec.south) -- ++(0,-0.75) -| node[pos=0.25, below, font=\tiny, fill=white, inner sep=1pt] {fuel exhausted} (diss.south);
+  \draw[->] (exec.south east) to[out=300,in=75] node[right, font=\tiny, fill=white, inner sep=1pt] {goal achieved} (diss.north east);
+\end{tikzpicture}
+\caption{Objective-bound SCM lifecycle state machine. Reconfiguration increments the configuration epoch and requires fresh digest acceptance; objective completion or unrecoverable impairment terminates in explicit dissolution and resource release.}
+\label{fig:scm-lifecycle}
+\end{figure}
+
+\section{Guarded Transition Model and Formal Properties}
+
+We model the SCM coordination state as a guarded transition system over states $q=\langle M_g(t),b_t,H_t\rangle$, where $b_t\in\mathbb N$ is remaining negotiation/recovery fuel and $H_t$ denotes active resource/spend holds. Transition events are drawn from the set
+\[
+\begin{split}
+\mathsf{Ev}=\{&\mathrm{PROPOSE},\mathrm{ACCEPT},\mathrm{RESERVE},\mathrm{GRANT},\mathrm{ACTIVATE},\\
+&\mathrm{MONITOR\_FAULT},\mathrm{RECONFIGURE},\mathrm{COMPLETE},\mathrm{ABORT},\mathrm{DISSOLVE}\}.
+\end{split}
+\]
+
+\begin{assumption}[Atomic Participant-Local Ledger Operations]
+Each participant $i \in \mathcal{A}$ serializes updates to its local reservation and spend ledger $L_i$. No global distributed atomic commit protocol is assumed across participants.
+\end{assumption}
+
+\begin{assumption}[Bounded Local Round and Cleanup Latency]
+\label{ass:bounded-local-latency}
+For the bounded-termination result (Theorem~\ref{thm:bounded-dissolution}), each unsuccessful or timed-out negotiation/recovery round completes within local duration at most $\Delta > 0$, and local dissolution cleanup completes within $\epsilon > 0$. Reliable network delivery and remote peer responsiveness are not assumed.
+\end{assumption}
+
+\begin{proposition}[Conditional Guarded Activation Safety]
+\label{prop:activation-safety}
+Suppose the initial state is not executing. Assume:
+\begin{enumerate}[label=(\roman*), leftmargin=1.5em, itemsep=0.2em]
+    \item every transition entering $\mathrm{EXECUTING}$ checks every conjunct of $\mathrm{Viable}(M_g,t)$ in Definition~\ref{def:scm-viability};
+    \item every transition from a state in $\mathrm{EXECUTING}$ either preserves every conjunct of $\mathrm{Viable}(M_g,t)$ in its successor state or moves the successor to $\mathrm{IMPAIRED}$ or $\mathrm{DISSOLVED}$;
+    \item no transition bypasses these activation and preservation guards.
+\end{enumerate}
+Then every reachable state whose phase is $\mathrm{EXECUTING}$ satisfies $\mathrm{Viable}(M_g,t)$.
+\end{proposition}
+
+\begin{proof}
+Proceed by induction on the length of a transition sequence from the initial state $q_0$. Initially, $\sigma_0=\mathrm{FORMING}$, so the implication
+\[
+\sigma_0=\mathrm{EXECUTING}\;\Longrightarrow\;\mathrm{Viable}(M_g,0)
+\]
+holds vacuously.
+
+Assume the implication holds after $k$ transitions, and consider the next transition to state $q_{k+1}$. If the successor phase is not $\mathrm{EXECUTING}$, the invariant holds vacuously. If the transition enters $\mathrm{EXECUTING}$, assumption (i) requires every conjunct of the viability predicate to hold in the successor state. If the transition remains in $\mathrm{EXECUTING}$, assumption (ii) requires every conjunct to be preserved. Assumption (iii) excludes unguarded transitions into or within the executing phase. Therefore the invariant holds after $k+1$ transitions, completing the induction.
+\end{proof}
+
+\begin{proposition}[Stale-Digest Rejection]
+\label{prop:stale-digest}
+Assume deterministic canonical encoding and, for the pair of configurations under consideration, that the changed canonical inputs do not collide under $\mathrm{dig}(\cdot)$. Thus $d_{t+1}\neq d_t$. An acceptance record or grant bound solely to $d_t$ cannot satisfy the activation guard for $d_{t+1}$, because the guard checks digest equality. This proposition proves only the abstract equality-guard consequence under the stated no-collision assumption; it does not prove cryptographic collision resistance.
+\end{proposition}
+\begin{proof}
+The activation guard requires $\mathrm{AccAll}(d_{t+1}, S)$ and $\mathrm{GrantsValid}(\mathcal{G}_{t+1}, t+1, d_{t+1})$, both of which enforce equality between the bound digest $d_{\mathrm{bound}}$ of each acceptance/grant artifact and the active configuration digest $d_{t+1}$. Since $d_{\mathrm{bound}} = d_t \neq d_{t+1}$, the equality check evaluates to false, blocking activation.
+\end{proof}
+
+\begin{proposition}[Conditional Reservation Capacity Safety and Spend Conservation]
+\label{prop:ledger-conservation}
+Consider a participant-local ledger whose operations are serialized.
+
+\begin{enumerate}[leftmargin=1.5em, itemsep=0.2em]
+    \item For a resource $r$ with finite capacity $c_r\in\mathbb N$, let $u_r$ denote the total amount held by its currently active reservation claims. If admission of a new claim of amount $q\in\mathbb N$ is permitted only when $u_r+q\leq c_r$, and a claim can be released only while its unique claim identifier is active, then $0\leq u_r\leq c_r$ is invariant under admission and release operations.
+    \item For a spend account with initial budget $B_0$, available balance $A$, held balance $H$, and consumed or forfeited balance $C$, suppose reservation, release, and settlement are permitted only for valid amounts and each hold identifier can be settled at most once. If the respective transitions are
+    \[
+    \begin{aligned}
+    (A,H,C)&\mapsto(A-q,H+q,C),\\
+    (A,H,C)&\mapsto(A+q,H-q,C),\\
+    (A,H,C)&\mapsto(A,H-q,C+q),
+    \end{aligned}
+    \]
+    with the applicable bounds $q\leq A$ or $q\leq H$, then
+    \[
+    B_0=A+H+C
+    \]
+    is invariant.
+\end{enumerate}
+These are participant-local accounting properties. They do not establish global resource conservation or cross-domain atomic settlement.
+\end{proposition}
+
+\begin{proof}
+For the first part, initially $u_r=0\leq c_r$. An admitted claim increases usage by $q$ only after the check $u_r+q\leq c_r$, so the capacity invariant is preserved. A release is permitted only for an active claim identifier; removing that claim subtracts its previously admitted amount from usage and cannot make usage negative. The capacity upper bound is therefore preserved.
+
+For the second part, the initial state satisfies $B_0=B_0+0+0$. Reservation preserves the sum because
+\[
+(A-q)+(H+q)+C=A+H+C.
+\]
+Release preserves it because
+\[
+(A+q)+(H-q)+C=A+H+C.
+\]
+Settlement preserves it because
+\[
+A+(H-q)+(C+q)=A+H+C.
+\]
+The amount bounds prevent negative balances, and at-most-once settlement prevents the same hold from being counted more than once. Induction over the serialized local ledger operations establishes the stated invariant.
+\end{proof}
+
+% \begin{definition}[Admissible Capability Coverage]
+% Let an objective $g$ specify a finite directed acyclic dependency graph
+% \[
+% \mathcal{D}_g=(V_g,E_g),
+% \]
+% whose vertices represent required capability stages or joint constraints. Each vertex $v\in V_g$ has an input contract, an output or satisfaction condition, and an authority requirement. For coalition $S$, an assignment
+% \[
+% \alpha:V_g\rightarrow S
+% \]
+% is an \emph{admissible capability coverage} when all of the following hold:
+
+% \begin{enumerate}[label=(\roman*), leftmargin=1.5em, itemsep=0.15em]
+%     \item every required vertex is assigned to a participant possessing the corresponding capability in its current $\mathrm{INCS}_i$;
+%     \item every assigned capability and action is authorised by that participant's local policy and mandate;
+%     \item every dependency edge is satisfied by valid directional contextual complementarity, including any admissible transformation;
+%     \item every required resource reservation and scoped grant is valid for the active session, epoch, and configuration digest;
+%     \item all joint constraints, objective invariants, freshness conditions, and operational bounds are satisfied;
+%     \item the resulting dependency graph admits a causally valid execution order, including any explicitly specified concurrent or synchronisation requirements.
+% \end{enumerate}
+% The existence of such an assignment is denoted $\mathrm{Cover}(S,g,\kappa_t)$.
+% \end{definition}
+\begin{definition}[Admissible Capability Coverage]
+Let an objective $g$ specify a finite directed acyclic dependency
+graph
+\[
+\mathcal{D}_g=(V_g,E_g),
+\]
+whose vertices represent required capability stages or joint
+constraints. Each vertex $v\in V_g$ specifies an input contract,
+an output or satisfaction condition, and an authority requirement.
+
+For coalition $S$, an assignment
+\[
+\alpha:V_g\rightarrow 2^S\setminus\{\varnothing\}
+\]
+associates each required vertex with a non-empty set of responsible
+participants. The assignment is an
+\emph{admissible capability coverage} when all of the following
+conditions hold:
+
+\begin{enumerate}[label=(\roman*), leftmargin=1.5em, itemsep=0.15em]
+    \item every participant assigned to a vertex possesses the
+    capability or admissible contribution required of that
+    participant by the vertex specification in its current
+    $\mathrm{INCS}_i$;
+
+    \item every assigned capability, contribution, and action is
+    authorised by the corresponding participant's local policy
+    and execution mandate;
+
+    \item where a vertex is jointly assigned to multiple
+    participants, their specified contributions collectively
+    satisfy that vertex's joint input, output, or constraint
+    condition; no participant is presumed to exercise another
+    participant's capability or authority;
+
+    \item every cross-participant dependency edge is satisfied by
+    valid directional contextual complementarity, including any
+    admissible transformation;
+
+    \item every required resource reservation and scoped grant is
+    valid for the active session, configuration epoch, and
+    configuration digest;
+
+    \item all joint constraints, objective invariants, freshness
+    conditions, and operational bounds are satisfied; and
+
+    \item the resulting dependency graph admits a causally valid
+    execution order, including any explicitly specified concurrent
+    or synchronisation requirements.
+\end{enumerate}
+
+The existence of such an assignment is denoted
+$\mathrm{Cover}(S,g,\kappa_t)$.
+\end{definition}
+
+% \begin{theorem}[Capability-Coverage Necessity]
+% \label{thm:coverage-necessity}
+% Assume that objective satisfaction under $g$ requires every vertex and dependency constraint in $\mathcal{D}_g$ to be discharged by an authorised participant capability or by a valid admissible transformation between participant capabilities. Assume further that no capability or authority can be exercised across participant boundaries except through the applicable local authorisation, directional complementarity, and scoped commitment conditions. Then
+% \[
+% \mathrm{Sat}(S,g,\kappa_t)\Rightarrow
+% \mathrm{Cover}(S,g,\kappa_t).
+% \]
+% Consequently,
+% \[
+% \neg\mathrm{Cover}(S,g,\kappa_t)
+% \Rightarrow
+% \neg\mathrm{Sat}(S,g,\kappa_t).
+% \]
+% \end{theorem}
+
+% \begin{proof}
+% Suppose $\mathrm{Sat}(S,g,\kappa_t)$ holds. By the objective-satisfaction definition, there exists an admissible configuration and a causally valid execution trace satisfying the objective. Every required stage or joint constraint in $\mathcal{D}_g$ must therefore be discharged during that trace. By the stated boundary assumption, each such discharge must be performed by a participant possessing and locally authorising the required capability, or through a valid admissible transformation between participant capabilities. Every cross-participant dependency must satisfy the applicable directional complementarity condition, and every required resource and authority commitment must remain valid. The trace therefore induces an assignment of the required vertices to participants satisfying the conditions of admissible capability coverage. Hence $\mathrm{Cover}(S,g,\kappa_t)$ holds. The second implication follows by contraposition.
+% \end{proof}
+\begin{theorem}[Capability-Coverage Necessity]
+\label{thm:coverage-necessity}
+Assume that objective satisfaction under $g$ requires every
+vertex and dependency constraint in $\mathcal{D}_g$ to be
+discharged by one or more authorised participant capabilities
+or by valid admissible transformations between participant
+capabilities. Assume further that every joint constraint has
+an explicit contribution specification and that no capability
+or authority can be exercised across participant boundaries
+except through the applicable local authorisation, directional
+complementarity, and scoped commitment conditions. Then
+\[
+\mathrm{Sat}(S,g,\kappa_t)
+\Rightarrow
+\mathrm{Cover}(S,g,\kappa_t).
+\]
+Consequently,
+\[
+\neg\mathrm{Cover}(S,g,\kappa_t)
+\Rightarrow
+\neg\mathrm{Sat}(S,g,\kappa_t).
+\]
+\end{theorem}
+
+\begin{proof}
+Suppose $\mathrm{Sat}(S,g,\kappa_t)$ holds. By the objective-
+satisfaction definition, there exists an admissible configuration
+and a causally valid execution trace satisfying the objective.
+Every required vertex and dependency constraint in
+$\mathcal{D}_g$ must therefore be discharged during that trace.
+
+For each vertex, collect the participants whose authorised
+capabilities or admissible contributions discharge its specified
+condition. This yields a non-empty participant set for that
+vertex. The local-authorisation assumption ensures that each
+collected contribution is within its participant's authority.
+The joint-constraint assumption ensures that the collected
+contributions satisfy the vertex's collective condition.
+Every cross-participant dependency satisfies the applicable
+directional complementarity condition, and every required
+resource reservation and scoped grant remains valid.
+
+The resulting vertex-to-participant-set assignment therefore
+satisfies every condition of admissible capability coverage.
+Hence $\mathrm{Cover}(S,g,\kappa_t)$ holds. The second implication
+follows by contraposition.
+\end{proof}
+
+% 
+
+\begin{theorem}[Conditional Capability-Coverage Sufficiency]
+\label{thm:coverage-sufficiency}
+Suppose $\mathrm{Cover}(S,g,\kappa_t)$ holds. Assume that every
+assigned capability and every assigned joint contribution
+executes according to specified preconditions and postconditions,
+and that the contributions assigned to each joint constraint
+collectively establish that constraint's required condition.
+Assume also that all required local reservations, scoped grants,
+acceptance records, and dependency evidence remain valid
+throughout execution; all objective invariants and operational
+bounds are preserved; and the terminal output condition is
+established by the final required stage or joint constraint.
+Then
+\[
+\mathrm{Sat}(S,g,\kappa_t).
+\]
+\end{theorem}
+
+\begin{proof}
+By admissible coverage, every required stage and joint constraint
+has an authorised participant assignment or an authorised
+collective contribution assignment. Every dependency has a valid
+admissible connection, and the dependency graph admits a causally
+valid execution order.
+
+Execute the assigned capabilities and contributions in that
+order, respecting specified concurrency and synchronisation
+conditions. The assumed precondition/postcondition relations
+establish each subsequent stage. For each joint constraint, the
+assumed collective postcondition establishes its required
+condition. The validity assumptions preserve local authority,
+reservations, grants, acceptance, and dependency conditions
+throughout the trace. The invariant and operational-bound
+assumptions ensure that the trace remains admissible. By the
+terminal-condition assumption, the resulting output satisfies
+the objective's terminal predicate. The constructed trace is
+therefore a witness for $\mathrm{Sat}(S,g,\kappa_t)$.
+\end{proof}
+
+\begin{proposition}[Conditional Constructive Multi-Stage Synergy Witness]
+\label{prop:constructive-synergy}
+Let $g=\langle P_{\mathrm{out}},\mathcal I,\mathcal B\rangle$ require an initial value $v_0$ and a causally ordered sequence of $m\geq 2$ stages. Stage $k$ is a partial transformation $f_k$ with an explicit precondition and postcondition, and any cross-participant handoff is mediated by an adapter $\phi_{k,k+1}$. Suppose: (i) $v_0$ is available to the participant assigned to stage $1$; (ii) every assigned stage is present in that participant's Individual Negotiable Capability Space and is locally authorised by its policy and mandate; (iii) every handoff satisfies the structural, semantic, and operational complementarity predicate; (iv) all required local reservations, grants, dependency evidence, and participant-local acceptance records remain valid for the execution trace; (v) each stage's postcondition establishes the next stage's precondition, while preserving $\mathcal I$ and satisfying $\mathcal B$; (vi) the final postcondition implies $P_{\mathrm{out}}$; and (vii) for every $i\in S$, no admissible execution trace by singleton $\{i\}$ can satisfy $g$ under the same context and policies. Then $\mathrm{Sat}(S,g,\kappa_t)$ holds and $\mathrm{Sat}(\{i\},g,\kappa_t)$ fails for every $i\in S$. Thus $S$ is a non-trivial synergy witness under the stated assumptions.
+\end{proposition}
+\begin{proof}
+For each singleton $\{i\}$, hypothesis (vii) gives $\neg\mathrm{Sat}(\{i\},g,\kappa_t)$. For the coalition, construct the trace inductively. Hypothesis (i) establishes the first-stage input. At stage $k$, hypothesis (ii) supplies local capability and authority; hypothesis (iii) makes the transformed output admissible at the next input; hypothesis (iv) keeps the relevant commitments valid; and hypothesis (v) establishes the next precondition while preserving the objective invariants and bounds. After stage $m$, hypothesis (vi) establishes the output predicate. The resulting trace is therefore a witness for $\mathrm{Sat}(S,g,\kappa_t)$. This is a conditional construction: the proposition does not prove that a real negotiation protocol will find such an assignment or that the assumptions hold in a deployment.
+\end{proof}
+
+\begin{theorem}[Bounded Local Dissolution Under Non-Convergence]
+\label{thm:bounded-dissolution}
+Under Assumption~\ref{ass:bounded-local-latency}, suppose initial negotiation/recovery fuel is $b_0 \in \mathbb{N}$, every unsuccessful or timed-out round with $b_t>0$ decrements fuel by one, no new proposal or recovery round is admitted when $b_t=0$, and reaching $b_t=0$ enables the local $\mathrm{DISSOLVE}$ transition. Then any non-converging SCM reaches local state $\sigma=\mathrm{DISSOLVED}$ after at most $b_0$ unsuccessful or timed-out rounds followed by one terminal dissolution transition. The total local elapsed time is at most
+\[
+b_0\Delta+\epsilon.
+\]
+The terminal transition releases all local uncommitted reservation claims and revokes provisional local grants, as specified by Definition~\ref{def:scm-dissolution}.
+\end{theorem}
+
+\begin{proof}
+The fuel variable $b_t$ is a natural number and decreases by exactly one on every unsuccessful or timed-out negotiation/recovery round while positive. Therefore, at most $b_0$ such rounds can occur before $b_t=0$. By hypothesis, no further proposal or recovery round is admitted at zero fuel, and the local $\mathrm{DISSOLVE}$ transition is then enabled. Thus the local terminal state is reached after at most $b_0$ unsuccessful or timed-out rounds and one terminal transition. By Assumption~\ref{ass:bounded-local-latency}, the unsuccessful or timed-out rounds take at most $b_0\Delta$ in total, and local dissolution cleanup takes at most $\epsilon$. Hence the total local elapsed time is bounded by $b_0\Delta+\epsilon$. The cleanup obligations follow from Definition~\ref{def:scm-dissolution}. This result concerns local termination only; it does not guarantee remote peer termination or global settlement.
+\end{proof}
+
+\section{Lean 4 Formalisation and Paper--Proof Correspondence}
+
+The companion Lean~4 module is an exploratory formalisation of selected
+definitions and propositions in the RCID model. A successful Lean build
+establishes that the declarations in the compiled source are accepted by the
+Lean kernel. It does not, by itself, establish that every declaration
+faithfully represents the corresponding architectural statement in this
+paper. Nor does it establish refinement into an executable distributed
+protocol.
+
+The distinction is material in this revision. The current module proves
+several useful local results, including spend-account conservation for
+individual operations, simple resource-pool capacity bounds, numerical
+prediction-threshold implications, local guard consequences, and an
+inductive invariant for its abstract lifecycle transition relation. Other
+results are conditional on explicit bridge structures. In particular, the
+current constructive-synergy and coverage-sufficiency proofs construct
+abstract trace evidence by setting its Boolean fields to \texttt{true};
+they do not derive all those fields from the stage or execution evidence
+described in the corresponding manuscript propositions. The coverage-
+necessity theorem is conditional on a supplied trace-to-coverage bridge.
+The bounded-dissolution code does not establish the manuscript's full
+fuel-count and elapsed-time theorem.
+
+Accordingly, no claim is made here that the complete RCID architecture has
+been proved by Lean. Appendix~\ref{app:lean-correspondence} gives a
+declaration-by-declaration correspondence table, distinguishes kernel
+checking from semantic alignment, and identifies which manuscript claims
+remain partial, assumed, or unverified. The formalisation is intended as a
+basis for a stronger future model, not as an implementation-refinement proof.
+
+
+\section{Coordination Complexity, Computational Overhead, and Evaluation Design}
+
+The evaluation distinguishes architectural complexity, computational overhead, and total operational cost. These are related but non-equivalent quantities. Architectural complexity concerns the structure and extent of coordination, negotiation, dependency management, and reconfiguration. Computational overhead concerns the processing, memory, storage, communication, and latency consumed in performing these activities. Total operational cost is broader: it may include monetary expenditure, engineering and governance effort, energy consumption, environmental impact, service interruption, and recovery burden. These dimensions have different natural units and shall not be aggregated without an explicit and defensible valuation or weighting model.
+
+For a common evaluation horizon $T$, computational overhead is assessed through a vector of measurable quantities, for example
+\[
+\mathbf{H}_T =
+\left(
+C_{\mathrm{CPU}},
+M_{\mathrm{peak}},
+B_{\mathrm{net}},
+N_{\mathrm{msg}},
+L_{p50},
+L_{p95},
+E_{\mathrm{energy}}
+\right),
+\]
+where the components denote processor consumption, peak memory, network bytes, message count, median and 95th-percentile latency, and energy consumption, respectively. The precise measurements and units shall be reported separately rather than collapsed into an unsupported scalar cost.
+
+The experimental comparison should measure these quantities alongside coordination-specific indicators: the number of participants reassessed, compatibility checks, invalidated acceptance or grant records, configuration changes, negotiation rounds, and repaired dependency edges. Computational overhead is therefore an experimentally measurable dimension of RCID's coordination burden, not a complete substitute for economic or environmental cost.
+
+An optional monetary break-even model may nevertheless be stated separately. For a common evaluation horizon $T$, let $\lambda_T$ be the expected number of objective-relevant change events during that horizon; let $h_s$, $h_r$, and $h_g$ be, respectively, static-integration engineering hours per event, residual human hours per unabsorbed event under RCID, and governance/audit hours per event; let $q\in[0,1]$ be the fraction of events absorbed without residual human engineering; let $c_h$ be the fully loaded monetary cost per engineering hour; let $c_a$ be automated monetary expenditure per event; and let $F_T(D)$ be fixed monetary infrastructure and descriptor-upkeep expenditure over the same horizon for $D$ active deals. Define the monetary per-event net margin by
+\[
+m=c_h\big[h_s-(1-q)h_r-h_g\big]-c_a.
+\]
+Then the horizon net benefit and break-even event count are
+\[
+\mathrm{NB}_T=\lambda_Tm-F_T(D),\qquad
+\lambda_T^*=\frac{F_T(D)}{m}\quad(m>0).
+\]
+All terms in this optional break-even model are monetary quantities expressed in the same currency and evaluation horizon. The model does not represent the full multidimensional operational cost of RCID, nor does it establish an economic advantage. Its inputs require empirical measurement. Environmental, computational, organisational, and operational dimensions must be evaluated separately unless a justified conversion or weighting methodology is supplied.
+
+\subsection{Prototype Verification and Multi-Process Evaluation Agenda}
+
+An executable reference prototype accompanies this architecture,
+demonstrating a three-computer SCM ($A$ sensing raw observations,
+$B$ acquiring and applying schema enrichment, and $C$ consuming
+enriched assessments), digest-bound activation, mid-execution
+impairment of $B$, substitute replacement by $B_2$ in a new
+configuration epoch, and explicit dissolution upon unrecoverable
+essential loss. The companion Lean~4 module
+(\texttt{RCID\_v2.lean}) provides an abstract formal encoding of
+the manuscript's CCI and INCS structures, directional
+complementarity, objective and trace semantics, NCS admissibility,
+SCM viability, synergy and capability-coverage conditions,
+participant-local accounting and activation guards, registry
+non-authority, lifecycle safety, and bounded local dissolution.
+The precise correspondence and the assumptions delimiting each
+formal result are specified in Section~8. The Lean module is an
+abstract mathematical formalisation, not a refinement proof of
+the executable prototype or a distributed implementation.
+
+% 
+
+\begin{theorem}[Epoch-Monotonic Activation Isolation]
+\label{thm:epoch-isolation}
+Let $\nu$ and $\nu+1$ denote successive configuration epochs,
+with corresponding configuration digests $d^{(\nu)}$ and
+$d^{(\nu+1)}$. Assume that every activation transition validates
+both the active epoch and digest against every participant-bound
+acceptance record and every required scoped grant, and that no
+transition bypasses these checks. Then no acceptance record or
+grant bound exclusively to
+$(\nu,d^{(\nu)})$ can authorise activation under
+$(\nu+1,d^{(\nu+1)})$. Activation in epoch $\nu+1$ requires
+fresh, valid acceptance and grant evidence bound to the new
+epoch and its active digest.
+\end{theorem}
+
+\begin{proof}
+An activation in epoch $\nu+1$ requires equality between the
+active epoch and digest and the epoch and digest bound to each
+required acceptance record and grant. An artifact bound
+exclusively to epoch $\nu$ fails the epoch-equality check for
+$\nu+1$, irrespective of whether its digest happens to equal
+the new digest. If the digest also changes, it independently
+fails the digest-equality check. Since the transition system
+admits no bypass of either validation guard, the old artifact
+cannot authorise activation in the new epoch. Fresh valid
+evidence bound to the new epoch and active digest is therefore
+required.
+\end{proof}
+
+The following are prospective, falsifiable hypotheses for a future multi-process evaluation against static pre-wired integration, registry-based service composition, and decentralized MAPE-K controllers. They are not results of the present paper:
+\begin{itemize}[leftmargin=1.5em, itemsep=0.2em]
+    \item \textbf{H1 (Dynamic Capability Reach):} Encounter-time acquisition ($\Upsilon_i$) increases objective completion rate over static catalogues when capabilities evolve mid-session.
+    \item \textbf{H2 (Complementarity Precision):} Tripartite checks ($S_{ij} \wedge M_{ij} \wedge Q_{ij}$) reduce runtime semantic/freshness failures compared to syntactic schema matching.
+    \item \textbf{H3 (Stale-Artifact Rejection):} Under the stated digest-equality guards, acceptance records and grants bound to an earlier configuration digest are rejected for activation of a changed configuration. This hypothesis concerns abstract guard behaviour, not cryptographic collision resistance or signature security.
+    \item \textbf{H4 (Coalition Resilience):} Replaceability-driven reconfiguration improves objective completion under single-node faults relative to full-coalition abort, at bounded epoch-renegotiation latency.
+    \item \textbf{H5 (Coordination Overhead and Locality):} Under matched objective, fault, and workload conditions, locality-scoped negotiation and reconfiguration reduce the extent of global reassessment and configuration repair relative to the selected comparison architectures, without unacceptable increases in measured computational overhead, communication burden, or objective-completion latency. Any monetary or environmental advantage is a separate empirical question.
+\end{itemize}
+
+\subsection{Controlled Evaluation Protocol}
+
+The principal empirical question is whether prediction-informed,
+participant-governed SCM reconfiguration reduces objective
+violations and recovery costs relative to reactive dynamic
+composition under matched operating conditions. The evaluation
+shall distinguish architectural effects from implementation
+effects and shall not infer a general complexity advantage from
+a single workload.
+
+The initial study should use a deterministic discrete-event
+simulation with fixed workload traces, documented random seeds,
+and reproducible fault schedules. A subsequent multi-process
+testbed should exercise independent participant processes,
+message exchange, local policy enforcement, and fault injection.
+The simulation and testbed results should be reported separately.
+
+Four comparison architectures are proposed:
+
+\begin{enumerate}[label=(\Alph*), leftmargin=1.5em, itemsep=0.2em]
+    \item \textbf{Static composition:} a preconfigured capability
+    pipeline with no encounter-time coalition reconfiguration;
+
+    \item \textbf{Reactive dynamic composition:} dynamic capability
+    discovery and composition with monitoring and repair, but
+    without prediction-informed anticipatory correction;
+
+    \item \textbf{Prediction-informed RCID:} participant-local
+    negotiation, digest-bound activation, scoped reservations and
+    grants, prediction-informed correction, and locality-scoped
+    reconfiguration;
+
+    \item \textbf{Registry-assisted central orchestration:} a
+    competent central composition baseline with registry-assisted
+    discovery and global or coordinator-directed replanning.
+\end{enumerate}
+
+The comparison must hold objective definitions, participant
+capability inventories, resource budgets, fault schedules, and
+workload traces constant wherever the architecture permits.
+The central baseline must not be deliberately weakened: it
+should receive equivalent capability descriptions and comparable
+resource limits.
+
+The initial experiment should use four independent CCIs as an
+illustrative configuration, while varying coalition size in
+additional runs. Four participants are an experimental choice,
+not an architectural minimum. The workload should include
+serial dependencies, branching dependencies, joint constraints,
+and at least one replaceable capability.
+
+The experiment should proceed through the following stages:
+
+\begin{enumerate}[label=(\arabic*), leftmargin=1.5em, itemsep=0.2em]
+    \item \textbf{Capability convergence:} participants advertise
+    or acquire capabilities, evaluate directional
+    $I/O$ complementarity, and identify candidate configurations;
+
+    \item \textbf{SCM formation:} participants negotiate objective
+    conditions, local acceptance, resource reservations, scoped
+    grants, configuration digest, and epoch;
+
+    \item \textbf{Guarded execution:} the admitted configuration
+    executes under participant-local policies, mandates, resource
+    limits, and freshness conditions;
+
+    \item \textbf{Prediction and monitoring:} a bounded,
+    deterministic predictor estimates selected objective-relevant
+    changes and potential guard violations; its output informs
+    negotiation or correction but does not independently authorise
+    execution;
+
+    \item \textbf{Reconfiguration or dissolution:} controlled
+    impairment is introduced, followed by pruning, replacement
+    under a new epoch, or explicit dissolution according to the
+    admissible recovery conditions.
+\end{enumerate}
+
+Fault injection should include participant crash or withdrawal,
+capability revocation, resource depletion, expired or revoked
+grants, stale context, delayed or duplicated messages, registry
+unavailability, misleading registry metadata, and prediction
+errors. Combined-fault experiments should be introduced only
+after the individual fault cases have been characterised.
+
+The primary measurements should include objective completion
+rate, objective-invariant violations, invalid activation attempts,
+stale acceptance or grant rejection, reservation overcommitment,
+SCM formation time, negotiation rounds, recovery latency,
+reconfiguration success rate, unnecessary dissolution, and
+the proportion of faults repaired without global reassessment.
+Prediction-specific measurements should include forecast error,
+lead time, precision, recall, false-alarm rate, and missed-alert
+rate.
+
+Computational measurements should include CPU consumption,
+peak memory, messages exchanged, network bytes, median and
+95th-percentile latency, and energy where reliable instrumentation
+is available. Coordination measurements should include the
+number of participants reassessed, compatibility checks,
+invalidated records, changed configuration elements, and
+repaired dependency edges. Monetary and environmental costs
+should be reported separately and only where an appropriate
+measurement or valuation method exists.
+
+The first comparison should use a transparent deterministic
+predictor rather than an LLM-based predictor. This isolates the
+architectural contribution from model-specific forecasting
+quality, inference cost, and nondeterminism. Prediction-disabled
+and prediction-enabled runs should use otherwise equivalent
+conditions.
+
+A pilot study should establish workload variance and measurement
+stability. The final number of paired runs should then be
+selected using an explicit power or precision analysis based on
+the observed variance and a predeclared practically meaningful
+effect size. Report raw run counts, fixed seeds, confidence
+intervals, and the treatment of failed or censored runs.
+
+The principal locality hypothesis is supported only if RCID
+reduces the measured extent of reassessment or repair under
+conditions where the declared dependency graph is genuinely
+local, while preserving objective correctness and acceptable
+resource and latency bounds. If the workload contains global
+dependencies or frequent global context changes, the experiment
+must permit the locality advantage to disappear. Such a result
+would delimit the architectural claim rather than invalidate
+the experimental method.
+
+\section{Executable Reference Demonstration}
+
+A companion Python/Streamlit application provides a deterministic, single-process demonstration using a three-participant cooperative encounter. This is an illustrative instance of the general $N\geq2$ architecture, not a minimum-cardinality requirement. It exposes directional typed interfaces, structural/semantic/freshness checks, optional registry hints, participant-local acceptance and grants, digest-bound activation, epoch-changing reconfiguration, spend-ledger accounting, and bounded local dissolution. The simulator makes state transitions inspectable and reproducible. It is not a distributed implementation, performance benchmark, or independent proof of the mathematical properties. The Python tests check selected executable invariants. Lean formalises selected abstract propositions. Neither artifact establishes cryptographic security or end-to-end distributed correctness.
+
+\subsection{Illustrative Heterogeneous-Kitchen Coordination PoC}
+
+A separate, scenario-oriented Python/Streamlit demonstrator, ``Mitra's Smart
+School Kitchen'', illustrates how the architectural concepts may be exercised
+in a heterogeneous cyber-physical setting. In the scenario, a teacher submits
+an English-language order for a specified dish, serving count, and delivery
+horizon. A coordinating robot (represented by a CCI) interprets the order,
+queries a kitchen-computer recipe catalogue, scales the selected recipe, and
+proposes a task plan for independently represented kitchen participants,
+including a scale, mixer, induction stove, microwave, oven, refrigerator,
+dishwasher, and vision station. The participants are represented as using
+heterogeneous transports (Wi-Fi and Bluetooth) and operational protocols
+(e.g., HTTP/JSON, MQTT, REST, GATT, and OSGi). The scenario includes inventory
+inspection, capability and permission checks, a protocol-adaptation path for
+an OSGi-speaking appliance, simulated replenishment requests, and corrective
+reconfiguration following selected faults.
+
+The scenario is intended to make several distinctions inspectable. A
+transport connection is not itself semantic compatibility; a protocol
+translation is not an authorisation; a recipe instruction is not proof that
+the target appliance can or may execute it; and a successful perception
+estimate does not supersede participant-local inventory or safety checks.
+The proposed task plan is therefore treated as a configuration to be
+validated by the represented participants, rather than as an unconditional
+broadcast of actuator commands. A change following a detected fault causes
+replanning under a new configuration epoch in the demonstrator's event model.
+
+This kitchen demonstrator is a deterministic, single-process simulation,
+not a physical integration. Speech-to-text is represented by a supplied
+transcript; the recipe catalogue is local and simulated; visual estimates are
+illustrative inputs rather than outputs of a deployed vision model; Wi-Fi and
+Bluetooth discovery and messaging are simulated; and the OSGi bridge is a
+modeled adapter path rather than a tested OSGi implementation. Procurement
+is represented as a proposed action and no external order is placed. No
+physical appliance is controlled, and the illustrative time and temperature
+fields are not cooking instructions or validated food-safety settings. The
+PoC does not establish distributed execution, interoperability with actual
+appliance firmware, safety certification, real-time performance, or
+end-to-end correctness. Its purpose is to expose a richer, multi-participant
+scenario and to identify implementation obligations for a subsequent
+hardware-in-the-loop prototype.
+
+\section{Limitations and Conclusion}
+
+\subsection{Scope Limitations}
+The formal model and simulator in this version abstract away Byzantine participant equivocation, cryptographic key distribution and signature verification, asynchronous message delivery, crash recovery, global cross-organization atomic commit, clock uncertainty, and physical sensor ground truth. The separate kitchen scenario demonstrator additionally abstracts away actual speech recognition, live recipe retrieval, camera-based inference, device discovery and messaging, protocol conformance, appliance actuation, and hardware safety interlocks; its simulated adapters and state transitions must not be read as deployed interoperability. The Lean companion formalizes selected abstract properties; it is not a machine-checked refinement of the complete distributed protocol. Participant-local policy autonomy preserves sovereignty but presupposes bilateral or federated identity trust anchors (e.g., DIDs or PKI) in production networks.
+
+\subsection{Conclusion}
+RCID formulates distributed cooperation across heterogeneous computers as a closed-loop cognitive coordination problem rather than a static interface-wiring problem. By equipping autonomous entities with Computer Cognitive Interfaces,
+participant-local and evolving Individual Negotiable Capability Spaces
+($\mathrm{INCS}_i$), directional $I/O$ complementarity, and a
+multi-participant Negotiated Capability Space
+$\mathrm{NCS}_{\mathrm{active}}(S,t;g)$ formed through mutual acceptance, RCID specifies conditions under which two or more independent computers may form transient Synergistic Capability Molecules for composite objectives, reconfigure after selected partial failures through epoch changes, or dissolve through participant-local cleanup operations. The conditional constructive proposition illustrates objective-level synergy under explicit assumptions; it is not evidence that an implemented protocol has achieved these outcomes. The accounting invariants in the formal companion concern the abstract ledger model; they do not prove global resource conservation in a distributed deployment.
+
+
+\appendix
+\section{Paper--Lean Correspondence and Verification Results}
+\label{app:lean-correspondence}
+
+This appendix records the correspondence between the mathematical objects
+and claims in this manuscript and the declarations in
+\texttt{RCID\_v2.lean}. ``Kernel build: pass'' means that the source version
+used for the reported build was accepted by Lean. ``Semantic status'' is a
+separate assessment of whether the encoded statement and proof establish
+the manuscript claim as written. A declaration may compile while remaining
+too weak, too abstract, or too assumption-dependent to verify that claim.
+
+The verification run dated 18 December 2026 used Lean 4.37.0 and
+completed with exit code zero and no compiler diagnostics. Its
+accompanying report records the SHA-256 digest of the checked source
+and the Lean compiler version. This establishes successful kernel
+checking of the declarations in that source snapshot; it does not
+establish that every manuscript claim is fully formalised or that
+the abstract model refines an executable distributed implementation.
+The declaration-level and claim-level limitations are recorded in
+Tables~\ref{tab:rcid-v2-lean-audit} and
+\ref{tab:rcid-mathematical-crosswalk}, respectively.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{2.2pt}
+\renewcommand{\arraystretch}{1.30}
+\setlength{\LTleft}{0pt}
+\setlength{\LTright}{0pt}
+\setlength{\LTpre}{9pt}
+\setlength{\LTpost}{9pt}
+\begin{longtable}{@{}
+L{0.11\textwidth}
+L{0.18\textwidth}
+L{0.12\textwidth}
+L{0.48\textwidth}
+@{}}
+\caption{Declaration-level correspondence and verification status for RCID v2.}
+\label{tab:rcid-v2-lean-audit}\\
+\toprule
+\AuditHead{Paper construct or claim} &
+\AuditHead{Lean declarations} &
+\AuditHead{Kernel result} &
+\AuditHead{Semantic correspondence and limitation}\\
+\midrule
+\endfirsthead
+\toprule
+\AuditHead{Paper construct or claim} &
+\AuditHead{Lean declarations} &
+\AuditHead{Kernel result} &
+\AuditHead{Semantic correspondence and limitation}\\
+\midrule
+\endhead
+
+CCI, INCS, and participant-local cognitive cycle &
+\LeanCode{CCI}, \LeanCode{INCS}, \LeanCode{INCSUpdate}, \LeanCode{policyCheckedINCSUpdate} &
+Definitions accepted &
+Structural data abstractions only. The complete six-responsibility CCI cycle and its operational semantics are not proved.\\
+
+Bounded prediction and correction threshold &
+\LeanCode{BoundedPrediction}, \LeanCode{predictionError}, \LeanCode{correctionRequired}; \LeanCode{correction\_not\_required\_within\_tolerance\_and\_uncertainty}; \LeanCode{correction\_required\_when\_error\_exceeds\_bound} &
+Two lemmas kernel-checked &
+The numeric threshold implications are proved. Predictor calibration, forecast accuracy, uncertainty validity in deployment, and revision quality are not proved.\\
+
+Directional contextual I/O complementarity &
+\LeanCode{IOContract}, \LeanCode{Adapter}, \LeanCode{ContextualComplementarity}, \LeanCode{Comp} &
+Definition accepted &
+A Boolean-and-equality predicate is defined for ordered producer/consumer pairs. General semantic interoperability or compatibility of real interfaces is not proved.\\
+
+Objective and trace satisfaction &
+\LeanCode{Objective}, \LeanCode{Configuration}, \LeanCode{TraceEvidence}, \LeanCode{TraceSatisfies}, \LeanCode{Sat} &
+Definitions accepted &
+Important limitation: \LeanCode{g} and \LeanCode{κ} are unused in \LeanCode{TraceSatisfies}; satisfaction is represented by independent Boolean evidence plus participant-list equality. This is weaker than the paper's objective-specific admissible execution semantics.\\
+
+Multi-participant NCS admissibility &
+\LeanCode{NCSCandidate}, \LeanCode{NCSActive}, \LeanCode{activeNCS\_has\_participant\_bound\_acceptance} &
+One projection theorem kernel-checked &
+The theorem projects cardinality, participant-list equality, and a mutual-acceptance Boolean. It does not prove the full digest-, epoch-, policy-, grant-, and dependency-bound NCS protocol.\\
+
+SCM viability &
+\LeanCode{SCM}, \LeanCode{ViabilityEvidence}, \LeanCode{Viable}, \LeanCode{viable\_implies\_all\_scm\_guards} &
+Projection theorem kernel-checked &
+The theorem returns the conjuncts used to define \LeanCode{Viable}. It does not prove that a running system continuously preserves all seven architectural guards.\\
+
+Non-trivial and irreducible synergy &
+\LeanCode{NonTrivialSynergy}, \LeanCode{IrreducibleSynergy}, \LeanCode{constructive\_multi\_stage\_synergy} &
+Theorem kernel-checked &
+Not semantically aligned with the manuscript's constructive proposition: the proof sets all seven \LeanCode{TraceEvidence} fields to \LeanCode{true}. It does not derive them from stage transitions. Singleton unachievability is supplied as a witness field, not derived. Do not cite this as a machine-verified constructive architecture result.\\
+
+Admissible capability coverage &
+\LeanCode{CoverageVertexEvidence}, \LeanCode{VertexCovered}, \LeanCode{CapabilityCoverage}, \LeanCode{Cover} &
+Definitions accepted &
+The seven coverage conditions are represented as Boolean fields and predicates. The model does not implement capability discovery or negotiation.\\
+
+Coverage necessity &
+\LeanCode{CoverageTraceFacts}, \LeanCode{trace\_facts\_construct\_admissible\_coverage}, \LeanCode{SatToCoverageBridge}, \LeanCode{capability\_coverage\_necessity} &
+Conditional theorem kernel-checked &
+The result depends on \LeanCode{SatToCoverageBridge}, which supplies trace decomposition into coverage facts. The bridge is an explicit assumption; the theorem does not derive that decomposition from the current \LeanCode{TraceSatisfies} semantics.\\
+
+Coverage sufficiency &
+\LeanCode{CoverageExecutionPremise}, \LeanCode{CoverageExecutionWitness}, \LeanCode{ConditionalCoverageSufficiency}, \LeanCode{capability\_coverage\_sufficiency} &
+Theorem kernel-checked &
+Not semantically aligned with the manuscript's constructive sufficiency argument: the proof creates all-true trace evidence and does not use most execution-premise fields. It is not a machine proof that coverage assignments execute correctly.\\
+
+Minimal sufficient coalitions, essentiality, and replaceability &
+\LeanCode{subsetOf}, \LeanCode{ProperSubsetOf}, \LeanCode{Sufficient}, \LeanCode{MinimalSufficient}, \LeanCode{Essential}, \LeanCode{InternallyRedundant}, \LeanCode{ExternallyReplaceable} &
+Definitions accepted &
+Predicates are defined. No theorem proves coalition discovery, existence, replacement success, or lifecycle integration of these predicates.\\
+
+Participant-local execution guards &
+\LeanCode{ScopedMandate}, \LeanCode{AcceptanceRecord}, \LeanCode{ScopedGrant}, \LeanCode{LocalParticipantState}, \LeanCode{canExecuteLocally}, \LeanCode{local\_execution\_implies\_guards} &
+Theorem kernel-checked &
+The theorem projects the conjuncts of the local Boolean guard. It is a model-level result, not proof of an implementation's enforcement.\\
+
+Stale digest and epoch rejection &
+\LeanCode{stale\_acceptance\_digest\_blocks\_execution}, \LeanCode{stale\_grant\_digest\_blocks\_execution}, \LeanCode{stale\_acceptance\_epoch\_blocks\_execution}, \LeanCode{stale\_grant\_epoch\_blocks\_execution}, \LeanCode{mandate\_digest\_mismatch\_blocks\_execution} &
+Guard lemmas kernel-checked &
+These prove rejection under the model's equality checks. They do not prove cryptographic collision resistance, signature security, canonical encoding, or absence of implementation bypasses.\\
+
+Registry non-authority &
+\LeanCode{RegistryHint}, \LeanCode{executionDecision}, \LeanCode{registry\_assistance\_does\_not\_change\_local\_authority} &
+Theorem kernel-checked by \LeanCode{rfl} &
+The decision function ignores the registry hint by definition. This proves the stated abstraction, not universal registry-outage tolerance or correctness of external discovery.\\
+
+Participant-local spend conservation &
+\LeanCode{SpendLedger}, \LeanCode{reserveSpend}, \LeanCode{releaseSpend}, \LeanCode{settleSpend}, and the three \LeanCode{\_conserves} theorems &
+Definitions and theorems kernel-checked &
+The three per-operation conservation identities are proved under amount bounds. A complete serialized operation-history invariant and unique-hold settlement protocol are not proved by these lemmas.\\
+
+Resource capacity and claim status &
+\LeanCode{ResourcePool}, \LeanCode{admitResource}, \LeanCode{releaseResource}, \LeanCode{admitResource\_capacity\_safe}, \LeanCode{releaseResource\_capacity\_safe}, \LeanCode{ReservationClaim}, \LeanCode{settleClaim} and two claim-status lemmas &
+Local lemmas kernel-checked &
+The pool stores aggregate \LeanCode{used} directly; it is not derived from a unique-claim collection. The claim-status lemmas prevent repeat settlement of a single released/settled claim, but do not establish the paper's complete claim-indexed aggregate invariant.\\
+
+Guarded activation and no-zombie execution &
+\LeanCode{LifecycleStep}, \LeanCode{ExecutionSafe}, \LeanCode{lifecycle\_step\_preserves\_execution\_safety}, \LeanCode{LifecycleReachable}, \LeanCode{reachable\_execution\_is\_viable}, \LeanCode{no\_objective\_execution\_while\_impaired} &
+Abstract transition lemmas kernel-checked &
+The invariant concerns a Boolean \LeanCode{viable} field in the lifecycle state, not the full \LeanCode{Viable} predicate over an SCM. The impaired-phase theorem proves a phase inequality; the model does not represent a complete objective-action trace or implementation bypass paths.\\
+
+Epoch-monotonic reactivation &
+\LeanCode{reactivation\_from\_recovery\_requires\_fresh\_evidence}, \LeanCode{old\_epoch\_acceptance\_cannot\_authorise\_new\_epoch} &
+Theorems kernel-checked &
+Fresh acceptance, epoch and digest conditions are represented in the lifecycle state. The full manuscript condition also requires scoped-grant validation and universal enforcement across activation paths; those are not established by this lifecycle theorem.\\
+
+Bounded local dissolution &
+\LeanCode{consumeRound}, \LeanCode{runToLocalDissolution}, \LeanCode{runToLocalDissolution\_is\_terminal}, \LeanCode{runToLocalDissolution\_releases\_local\_resources}, \LeanCode{runToLocalDissolution\_uses\_zero\_fuel}, \LeanCode{bounded\_local\_elapsed\_time} &
+Theorems kernel-checked &
+The recursion returns a dissolved state and sets cleanup flags. It does not prove that the number of unsuccessful rounds is bounded by the initial fuel. The elapsed-time theorem only adds two supplied bounds; it does not derive them from the lifecycle. The manuscript's full bounded-dissolution theorem is therefore not Lean-verified.\\
+
+Coordination overhead, break-even, and evaluation hypotheses &
+Section~9 equations and H1--H5 &
+No corresponding Lean theorem &
+These are analytical models and prospective empirical hypotheses. They require measurements and experimental evaluation; they are not proved by the current Lean module.\\
+
+\bottomrule
+\end{longtable}
+\endgroup
+
+\subsection{Mathematical Statement--Lean Verification Crosswalk}
+
+Table~\ref{tab:rcid-mathematical-crosswalk} reproduces the principal
+mathematical statements in the manuscript, identifies their corresponding
+Lean declarations, and distinguishes kernel acceptance from the extent
+to which the Lean proof establishes the paper's statement.
+
+The page references below are generated automatically by LaTeX from
+the labelled manuscript locations. They therefore track pagination
+when the final PDF is compiled.
+
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.28}
+\setlength{\LTleft}{0pt}
+\setlength{\LTright}{0pt}
+\setlength{\LTpre}{8pt}
+\setlength{\LTpost}{8pt}
+\begin{longtable}{@{}
+L{0.24\textwidth}
+L{0.27\textwidth}
+L{0.39\textwidth}
+@{}}
+\caption{Claim-level crosswalk between the manuscript and the current Lean formalisation.}
+\label{tab:rcid-mathematical-crosswalk}\\
+\toprule
+\textbf{Paper statement and location} &
+\textbf{Lean representation} &
+\textbf{Verification result and semantic boundary}\\
+\midrule
+\endfirsthead
+
+\toprule
+\textbf{Paper statement and location} &
+\textbf{Lean representation} &
+\textbf{Verification result and semantic boundary}\\
+\midrule
+\endhead
+
+\textbf{1. SCM viability}\par
+Section~5, Definition~\ref{def:scm-viability},
+page~\pageref{def:scm-viability}.\par
+The seven conjunctive guards define when the abstract SCM evidence is viable. &
+\LeanCode{Viable}\par
+\LeanCode{viable\_implies\_all\_scm\_guards} &
+Kernel-checked conjunction projection. The predicate is defined over supplied Boolean evidence; continuous preservation of the seven architectural guards is not established.\\
+\midrule
+
+\textbf{2. Non-trivial synergy}\par
+Section~5, Definition~\ref{def:nontrivial-synergy},
+page~\pageref{def:nontrivial-synergy}.\par
+The coalition satisfies the objective while every singleton member does not. &
+\LeanCode{NonTrivialSynergy}\par
+\LeanCode{IrreducibleSynergy}\par
+\LeanCode{constructive\_multi\_stage\_synergy} &
+The theorem is kernel-checked, but its proof constructs all-true trace evidence. Singleton unachievability is supplied as a witness field; the stage-by-stage execution is not derived.\\
+\midrule
+
+\textbf{3. Participant-local spend conservation}\par
+Section~7, Proposition~\ref{prop:ledger-conservation},
+page~\pageref{prop:ledger-conservation}.\par
+Reservation, release, and settlement preserve \(B_0=A+H+C\). &
+\LeanCode{reserveSpend\_conserves}\par
+\LeanCode{releaseSpend\_conserves}\par
+\LeanCode{settleSpend\_conserves} &
+All three per-operation identities are kernel-checked under their amount bounds. They do not establish a complete distributed settlement protocol or a serialized operation-history invariant.\\
+\midrule
+
+\textbf{4. Capability-coverage necessity}\par
+Section~7, Theorem~\ref{thm:coverage-necessity},
+page~\pageref{thm:coverage-necessity}.\par
+Objective satisfaction implies admissible capability coverage. &
+\LeanCode{SatToCoverageBridge}\par
+\LeanCode{trace\_facts\_construct\_admissible\_coverage}\par
+\LeanCode{capability\_coverage\_necessity} &
+Conditional theorem kernel-checked. The trace-to-coverage decomposition is supplied by an explicit bridge; it is not derived from the current trace semantics.\\
+\midrule
+
+\textbf{5. Capability-coverage sufficiency}\par
+Section~7, Theorem~\ref{thm:coverage-sufficiency},
+page~\pageref{thm:coverage-sufficiency}.\par
+Coverage plus execution and preservation premises implies objective satisfaction. &
+\LeanCode{ConditionalCoverageSufficiency}\par
+\LeanCode{capability\_coverage\_sufficiency} &
+The proof constructs all-true trace evidence rather than deriving it from the execution premises. The manuscript's sufficiency result is not yet fully mechanised.\\
+\midrule
+
+\textbf{6. Constructive multi-stage synergy}\par
+Section~7, Proposition~\ref{prop:constructive-synergy},
+page~\pageref{prop:constructive-synergy}.\par
+The coalition's objective trace is assembled through admissible stages, with singleton unachievability. &
+\LeanCode{ConstructiveStageEvidence}\par
+\LeanCode{ConstructiveSynergyWitness}\par
+\LeanCode{constructive\_multi\_stage\_synergy} &
+The declaration is kernel-checked but not semantically aligned with the full construction. The proof does not derive the trace from the stage transitions.\\
+\midrule
+
+\textbf{7. Local execution and stale-artifact rejection}\par
+Section~7, Propositions~\ref{prop:activation-safety}
+and~\ref{prop:stale-digest},
+pages~\pageref{prop:activation-safety}--\pageref{prop:stale-digest}.\par
+Local execution requires valid acceptance, grant, mandate, and reservation evidence. &
+\LeanCode{local\_execution\_implies\_guards}\par
+\LeanCode{stale\_acceptance\_digest\_blocks\_execution}\par
+\LeanCode{stale\_grant\_digest\_blocks\_execution}\par
+\LeanCode{stale\_acceptance\_epoch\_blocks\_execution}\par
+\LeanCode{stale\_grant\_epoch\_blocks\_execution} &
+The equality-guard consequences are kernel-checked in the abstract Boolean model. Cryptographic security and implementation-wide enforcement are not proved.\\
+\midrule
+
+\textbf{8. Epoch-monotonic activation isolation}\par
+Section~9, Theorem~\ref{thm:epoch-isolation},
+page~\pageref{thm:epoch-isolation}.\par
+Reactivation requires fresh epoch- and digest-bound evidence. &
+\LeanCode{reactivation\_from\_recovery\_requires\_fresh\_evidence}\par
+\LeanCode{old\_epoch\_acceptance\_cannot\_authorise\_new\_epoch} &
+The lifecycle conditions are represented and kernel-checked. Universal scoped-grant enforcement across every activation path is not proved.\\
+\midrule
+
+\textbf{9. Bounded local dissolution}\par
+Section~7, Theorem~\ref{thm:bounded-dissolution},
+page~\pageref{thm:bounded-dissolution}.\par
+The manuscript bounds unsuccessful rounds by initial fuel and states an elapsed-time bound. &
+\LeanCode{runToLocalDissolution\_is\_terminal}\par
+\LeanCode{runToLocalDissolution\_releases\_local\_resources}\par
+\LeanCode{runToLocalDissolution\_uses\_zero\_fuel}\par
+\LeanCode{bounded\_local\_elapsed\_time} &
+Terminal-state and cleanup properties are kernel-checked. The initial-fuel round bound is not proved; the elapsed-time result follows from supplied arithmetic bounds.\\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\paragraph{Scope of this crosswalk.}
+The page references identify the locations of the mathematical statements
+in the compiled manuscript; they do not imply that the corresponding Lean
+declarations prove those statements in full. ``Kernel-checked'' refers
+strictly to the encoded Lean proposition and proof term. The semantic
+interpretation column identifies the remaining assumptions, abstractions,
+and proof gaps. The crosswalk is therefore a statement-level audit, not
+a claim of complete architectural verification.
+
+\paragraph{Interpretation.}
+The current source contains no \texttt{sorry}, \texttt{admit}, or declared
+axiom, and the reported Lean build passed. This means that the listed Lean
+proof terms were accepted for the encoded propositions. It does not upgrade
+the rows marked partial or not semantically aligned into proofs of the
+stronger paper claims. The formalisation should therefore be described as an
+initial, partial machine-checked model of a nascent architecture. The
+unverified architectural propositions remain research claims supported by
+their stated mathematical arguments and assumptions, not by the current
+Lean proof file.
+
+\paragraph{Precedence and novelty boundary.}
+Formal description and analysis of software architecture predate RCID.
+Perry and Wolf's elements--form--rationale account, Shaw and Garlan's
+architectural styles and description methods, and Allen and Garlan's Wright
+formalisation of architectural connectors are established precedents
+\cite{perrywolf1992,shawgarlan1996,allengarlan1997}. RCID is not claimed to
+invent formal software architecture or formal architectural verification.
+Its proposed contribution is the particular synthesis of
+participant-local cognitive coordination, evolving Individual
+Negotiable Capability Spaces (INCSs), directional contextual
+complementarity, convergence into mutually accepted multi-participant
+Negotiated Capability Spaces (NCSs), objective-bound temporary
+coalitions, and digest-scoped local commitments. A further methodological contribution is
+to expose this nascent architecture to incremental machine formalisation:
+selected definitions and proof obligations are encoded in Lean~4, while
+the correspondence between mathematical claims and kernel-checked
+declarations is made explicit for independent critical review. This
+approach is intended to make assumptions, abstraction boundaries, and
+unverified obligations inspectable before production deployment. It does
+not establish that the complete architecture has been formally proved,
+that the prototype refines the model, or that the architecture is
+production-ready. Whether the proposed synthesis is useful, complete, and
+distinct in practice remains to be established through stronger formal
+models, prototype conformance, and controlled multi-process experiments.
+
+
+\bibliographystyle{IEEEtran}
+\bibliography{../bibliography/rcid_v2}
+\end{document}

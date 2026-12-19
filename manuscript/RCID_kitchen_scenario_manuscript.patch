@@ -1,0 +1,56 @@
+--- rcid_v2(20261218-143552).tex
++++ rcid_v2_kitchen_scenario.tex
+@@ -1287,10 +1287,52 @@
+ 
+ A companion Python/Streamlit application provides a deterministic, single-process demonstration using a three-participant cooperative encounter. This is an illustrative instance of the general $N\geq2$ architecture, not a minimum-cardinality requirement. It exposes directional typed interfaces, structural/semantic/freshness checks, optional registry hints, participant-local acceptance and grants, digest-bound activation, epoch-changing reconfiguration, spend-ledger accounting, and bounded local dissolution. The simulator makes state transitions inspectable and reproducible. It is not a distributed implementation, performance benchmark, or independent proof of the mathematical properties. The Python tests check selected executable invariants. Lean formalises selected abstract propositions. Neither artifact establishes cryptographic security or end-to-end distributed correctness.
+ 
++\subsection{Illustrative Heterogeneous-Kitchen Coordination PoC}
++
++A separate, scenario-oriented Python/Streamlit demonstrator, ``Mitra's Smart
++School Kitchen'', illustrates how the architectural concepts may be exercised
++in a heterogeneous cyber-physical setting. In the scenario, a teacher submits
++an English-language order for a specified dish, serving count, and delivery
++horizon. A coordinating robot (represented by a CCI) interprets the order,
++queries a kitchen-computer recipe catalogue, scales the selected recipe, and
++proposes a task plan for independently represented kitchen participants,
++including a scale, mixer, induction stove, microwave, oven, refrigerator,
++dishwasher, and vision station. The participants are represented as using
++heterogeneous transports (Wi-Fi and Bluetooth) and operational protocols
++(e.g., HTTP/JSON, MQTT, REST, GATT, and OSGi). The scenario includes inventory
++inspection, capability and permission checks, a protocol-adaptation path for
++an OSGi-speaking appliance, simulated replenishment requests, and corrective
++reconfiguration following selected faults.
++
++The scenario is intended to make several distinctions inspectable. A
++transport connection is not itself semantic compatibility; a protocol
++translation is not an authorisation; a recipe instruction is not proof that
++the target appliance can or may execute it; and a successful perception
++estimate does not supersede participant-local inventory or safety checks.
++The proposed task plan is therefore treated as a configuration to be
++validated by the represented participants, rather than as an unconditional
++broadcast of actuator commands. A change following a detected fault causes
++replanning under a new configuration epoch in the demonstrator's event model.
++
++This kitchen demonstrator is a deterministic, single-process simulation,
++not a physical integration. Speech-to-text is represented by a supplied
++transcript; the recipe catalogue is local and simulated; visual estimates are
++illustrative inputs rather than outputs of a deployed vision model; Wi-Fi and
++Bluetooth discovery and messaging are simulated; and the OSGi bridge is a
++modeled adapter path rather than a tested OSGi implementation. Procurement
++is represented as a proposed action and no external order is placed. No
++physical appliance is controlled, and the illustrative time and temperature
++fields are not cooking instructions or validated food-safety settings. The
++PoC does not establish distributed execution, interoperability with actual
++appliance firmware, safety certification, real-time performance, or
++end-to-end correctness. Its purpose is to expose a richer, multi-participant
++scenario and to identify implementation obligations for a subsequent
++hardware-in-the-loop prototype.
++
+ \section{Limitations and Conclusion}
+ 
+ \subsection{Scope Limitations}
+-The formal model and simulator in this version abstract away Byzantine participant equivocation, cryptographic key distribution and signature verification, asynchronous message delivery, crash recovery, global cross-organization atomic commit, clock uncertainty, and physical sensor ground truth. The Lean companion formalizes selected abstract properties; it is not a machine-checked refinement of the complete distributed protocol. Participant-local policy autonomy preserves sovereignty but presupposes bilateral or federated identity trust anchors (e.g., DIDs or PKI) in production networks.
++The formal model and simulator in this version abstract away Byzantine participant equivocation, cryptographic key distribution and signature verification, asynchronous message delivery, crash recovery, global cross-organization atomic commit, clock uncertainty, and physical sensor ground truth. The separate kitchen scenario demonstrator additionally abstracts away actual speech recognition, live recipe retrieval, camera-based inference, device discovery and messaging, protocol conformance, appliance actuation, and hardware safety interlocks; its simulated adapters and state transitions must not be read as deployed interoperability. The Lean companion formalizes selected abstract properties; it is not a machine-checked refinement of the complete distributed protocol. Participant-local policy autonomy preserves sovereignty but presupposes bilateral or federated identity trust anchors (e.g., DIDs or PKI) in production networks.
+ 
+ \subsection{Conclusion}
+ RCID formulates distributed cooperation across heterogeneous computers as a closed-loop cognitive coordination problem rather than a static interface-wiring problem. By equipping autonomous entities with Computer Cognitive Interfaces,
