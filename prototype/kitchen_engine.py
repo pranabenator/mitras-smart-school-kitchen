@@ -82,6 +82,10 @@ class KitchenRun:
         self.task_plan: list[dict[str, Any]] = []
         self.configuration_digest = ""
         self.epoch = 0
+        self.session_secret = hashlib.sha256(f"{recipe}:{servings}:{lead_hours}:{fault}".encode()).hexdigest()
+        self.accepted_envelopes: dict[str, dict[str, Any]] = {}
+        self.revoked_epochs: set[int] = set()
+        self.spend_ledger = {"initial": 100, "available": 100, "held": 0, "consumed": 0}
         self._apply_fault()
         self._event("order_received", "Teacher's spoken order transcribed", {"recipe": recipe, "servings": servings, "due_in_hours": lead_hours, "input_mode": "simulated English STT transcript"})
 
@@ -179,24 +183,55 @@ class KitchenRun:
         if self.fault == "Vision estimate conflicts with inventory": self.visual_estimates["rice_kg"]=self.inventory["rice_kg"]; repaired.append("Conflicting visual estimate reconciled with verified inventory")
         self.fault = "None — successful run"
         self._event("corrective_reconfiguration", "Mitra recorded the repair and will propose a fresh configuration. Previous acceptance cannot be reused after a configuration change.", {"repairs":repaired,"new_epoch_required":True})
+        if self.epoch > 0:
+            self.revoked_epochs.add(self.epoch)
+        self.accepted_envelopes.clear()
+        self.configuration_digest = ""
         self.stage=3
         self.status="REPAIR_APPLIED"
         return repaired
+
+    def _sign_envelope(self, participant: str, epoch: int, digest: str) -> str:
+        msg = f"{participant}:{epoch}:{digest}:{self.session_secret}".encode()
+        return hashlib.sha256(msg).hexdigest()
+
+    def _verify_envelope(self, participant: str, env: dict[str, Any]) -> bool:
+        if env.get("epoch") != self.epoch or env.get("epoch") in self.revoked_epochs:
+            return False
+        if env.get("digest") != self.configuration_digest or not self.configuration_digest:
+            return False
+        expected = self._sign_envelope(participant, env["epoch"], env["digest"])
+        return env.get("hmac_handshake") == expected
 
     def execute(self):
         if self.stage < 4: raise RuntimeError("Negotiate a plan first")
         blockers=[]
         for t in self.task_plan:
             d=self.devices[t["device"]]
-            if not d.online or not d.authorised: blockers.append(t["device"])
-        if blockers or self.procurement:
+            if not d.online or not d.authorised or d.stale: blockers.append(t["device"])
+        if blockers or self.procurement or not self.configuration_digest:
             self.status="EXECUTION_BLOCKED"
-            self._event("execution_blocked", "Mitra refuses to start because one or more participants or required ingredients are not ready.", {"blocked_participants":blockers,"pending_procurement":self.procurement})
+            self._event("execution_blocked", "Mitra refuses to start because one or more participants, digests, or required ingredients are not ready.", {"blocked_participants":blockers,"pending_procurement":self.procurement})
             return False
         self.status="EXECUTING"
-        self._event("local_acceptance_and_grants", "Each selected appliance records acceptance of the current plan and grants only its own scoped task. These are simulated participant-local decisions.", {"digest":self.configuration_digest,"participants":sorted({t['device'] for t in self.task_plan})})
+        participants = sorted({t["device"] for t in self.task_plan})
+        self.accepted_envelopes = {
+            p: {"epoch": self.epoch, "digest": self.configuration_digest, "hmac_handshake": self._sign_envelope(p, self.epoch, self.configuration_digest)}
+            for p in participants
+        }
+        for p, env in self.accepted_envelopes.items():
+            if not self._verify_envelope(p, env):
+                self.status = "EXECUTION_BLOCKED"
+                self._event("handshake_verification_failed", f"Rejected stale or invalid handshake for {p}.", {"participant": p, "epoch": self.epoch})
+                return False
+        hold_amt = min(len(participants), self.spend_ledger["available"])
+        self.spend_ledger["available"] -= hold_amt
+        self.spend_ledger["held"] += hold_amt
+        self._event("local_acceptance_and_grants", "Each selected appliance records signed acceptance bound to epoch and digest.", {"digest":self.configuration_digest,"epoch":self.epoch,"participants":participants,"envelopes":self.accepted_envelopes})
         for t in self.task_plan:
             self._event("task_dispatched", f"{t['device']} accepted its assigned task: {t['action']}.", t)
+        self.spend_ledger["held"] -= hold_amt
+        self.spend_ledger["consumed"] += hold_amt
         self.status="COMPLETED"
         self._event("objective_completed", "The simulated kitchen completed the requested task sequence. No physical appliance was operated and no food was prepared.", {"recipe":self.recipe,"servings":self.servings,"deadline_hours":self.lead_hours,"epoch":self.epoch})
         self.stage=5

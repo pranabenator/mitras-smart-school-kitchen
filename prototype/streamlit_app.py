@@ -120,7 +120,7 @@ if r.events:
     with e2:
         with st.expander("Event JSON", expanded=True): st.json(r.events)
         with st.expander("RCID concept mapping"):
-            st.json({"robot":"coordinating CCI","appliances":"participant-local CCIs","Wi-Fi/Bluetooth":"transport paths, not RCID itself","MQTT/REST/GATT/OSGi":"native operational protocols","kitchen-computer bridge":"protocol adapter / capability update candidate","task plan":"objective-bound proposed configuration / NCS","participant acceptance":"local configuration acceptance","scoped appliance action":"participant-local grant and execution mandate","inventory/vision":"perception and freshness evidence","replanning":"correction and epoch-changing reconfiguration","SCM":"objective-bound cooperative assembly (illustrative mapping)"})
+            st.json({"robot":"coordinating CCI","appliances":"participant-local CCIs","Wi-Fi/Bluetooth":"transport paths, not RCID itself","MQTT/REST/GATT/OSGi":"native operational protocols","kitchen-computer bridge":"protocol adapter / capability update candidate","task plan":"objective-bound proposed configuration / NCS","participant acceptance":"epoch- & HMAC-bound local acceptance","scoped appliance action":"participant-local grant and execution mandate","inventory/vision":"perception and freshness evidence","replanning":"epoch-revoking correction & reconfiguration","spend_ledger":r.spend_ledger,"SCM":"objective-bound cooperative assembly (illustrative mapping)"})
 else:
     st.info("Start by asking Mitra to understand the teacher's order.")
 
